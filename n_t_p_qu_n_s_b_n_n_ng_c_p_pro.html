@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ôn Tập Quân Sự (Toàn Bộ 3 HP)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased h-screen overflow-hidden">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // ================= DỮ LIỆU HỌC PHẦN 1 =================
+        const hp1_mcq = [
+            { id: 1, q: "Quan điểm của C.Ph. Claudovit về chiến tranh như thế nào?", opts: ["Nhằm đạt mục đích chính trị nhất định", "Được sử dụng dưới một hình thức đặc biệt", "Chiến tranh là một hành vi bạo lực", "Là một hiện tượng chính trị xã hội."], ans: 2 },
+            { id: 2, q: "Quan điểm của C.Ph. Claudovít về chiến tranh có tiến bộ gì?", opts: ["Đã chỉ ra được đặc trưng cơ bản của chiến tranh đó là sử dụng bạo lực.", "Đã luận giải được bản chất của hành vi bạo lực.", "Đã chỉ ra được thành phần lực lượng tiến hành chiến tranh.", "Đã nêu được mục đích tiến hành chiến tranh."], ans: 0 },
+            { id: 3, q: "Quan điểm của C.Ph. Claudovít về chiến tranh có hạn chế gì?", opts: ["Chưa chỉ ra được đặc trưng cơ bản của chiến tranh.", "Chưa luận giải được bản chất của hành vi bạo lực của chiến tranh.", "Chưa chỉ ra được vai trò quan trọng của nhân tố tinh thần trong chiến tranh.", "Cả 3 phương án trên."], ans: 3 },
+            { id: 4, q: "Quan điểm của chủ nghĩa Mác - Lênin khẳng định về chiến tranh như thế nào?", opts: ["Chiến tranh là phù hợp với quy luật phát triển của lịch sử.", "Chiến tranh luôn gắn liền với con người và xã hội loài người.", "Chiến tranh là hiện tượng chính trị xã hội có tính lịch sử.", "Chiến tranh là một hiện tượng chính trị có tính lịch sử."], ans: 2 },
+            { id: 5, q: "Quan điểm của chủ nghĩa Mác - Lênin về nguồn gốc của chiến tranh", opts: ["Chiến tranh có nguồn gốc từ khi xuất hiện loài người.", "Chiến tranh có nguồn gốc từ sự xuất hiện chế độ tư bản.", "Chiến tranh có nguồn gốc từ khi xuất hiện các hình thức tôn giáo.", "Chiến tranh có nguồn gốc từ kinh tế và xã hội (chế độ tư hữu và đối kháng giai cấp)"], ans: 3 },
+            { id: 6, q: "Quan điểm chủ nghĩa Mác - Lênin về bản chất của chiến tranh như thế nào?", opts: ["Chiến tranh là sự tiếp tục của chính trị bằng biện pháp khác (bạo lực).", "Chiến tranh là sự tiếp tục đường lối chính trị của mỗi chế độ...", "Chiến tranh làm phức tạp hóa các mối quan hệ", "Chiến tranh luôn gắn liền với con người..."], ans: 0 },
+            { id: 7, q: "Mối quan hệ giữa chính trị và chiến tranh được thể hiện?", opts: ["Chính trị tác động đến chiến tranh theo hai hướng tích cực hoặc tiêu cực.", "Chính trị quy định mục tiêu và điều chỉnh mục tiêu, hình thức tiến hành đấu tranh vũ trang.", "Chính trị là một bộ phận, một phương tiện của chiến tranh.", "Chính trị kiểm tra sức sống của toàn bộ chế độ xã hội."], ans: 1 },
+            { id: 8, q: "Mối quan hệ giữa chiến tranh và chính trị được thể hiện?", opts: ["Chiến tranh là sự phản ánh tập trung của kinh tế.", "Chiến tranh kiểm tra toàn bộ quá trình tác chiến.", "Chiến tranh kiểm tra sức sống của toàn bộ chế độ chính trị xã hội.", "Chiến tranh quy định mục tiêu và hình thức đấu tranh vũ trang"], ans: 2 },
+            { id: 9, q: "Tư tưởng Hồ Chí Minh về chiến tranh có mấy nội dung?", opts: ["3", "4", "5", "6"], ans: 3 },
+            { id: 10, q: "Tính chất chính nghĩa của chiến tranh theo tư tưởng Hồ Chí Minh là gì?", opts: ["Nhằm bảo vệ độc lập dân tộc", "Chiến tranh giải phóng dân tộc, bảo vệ Tổ Quốc", "Chiến tranh bảo vệ Tổ Quốc", "Giữ vững độc lập chủ quyền"], ans: 1 },
+            { id: 11, q: "Tính chất chính nghĩa trong chiến tranh giải phóng dân tộc của Chủ tịch HCM dựa trên cơ sở nào?", opts: ["Sức mạnh và phương thức tiến hành chiến tranh.", "Dựa trên cơ sở tiềm lực kinh tế, quân sự, an ninh.", "Trên cơ sở mục đích chính trị của chiến tranh.", "Được dựa trên cơ sở mục đích chính trị."], ans: 2 },
+            { id: 12, q: "Theo tư tưởng Hồ Chí Minh, sử dụng bạo lực cách mạng để làm gì?", opts: ["Để giành chính quyền và giữ chính quyền.", "Để tiến hành chiến tranh giải phóng dân tộc.", "Để bảo vệ Tổ quốc Việt Nam xã hội chủ nghĩa.", "Cả 3 phương án."], ans: 3 },
+            { id: 13, q: "Nét đặc sắc của tư tưởng Hồ Chí Minh về chiến tranh là gì?", opts: ["Tiến hành chiến tranh nhân dân với sử dụng bạo lực cách mạng.", "Chiến tranh nhân dân dưới sự lãnh đạo của Đảng.", "Kết hợp chặt chẽ với lực lượng vũ trang nhân dân.", "Chiến tranh nhân dân, động viên toàn dân, vũ trang toàn dân, đặt dưới sự lãnh đạo của Đảng"], ans: 3 },
+            { id: 14, q: "Chủ nghĩa Mác - Lênin khẳng định nguồn gốc ra đời của quân đội khi nào?", opts: ["Khi xã hội phân chia giai cấp và đối kháng giai cấp trong xã hội.", "Có giai cấp đối kháng giai cấp trong xã hội và sự xuất hiện của chiến tranh.", "Khi xuất hiện chế độ tư hữu về tư liệu sản xuất và sự đối kháng giai cấp trong xã hội.", "Từ chế độ tư hữu về tư liệu sản xuất và sự phân chia thành giai cấp đối kháng."], ans: 2 },
+            { id: 15, q: "Quan điểm của CN Mác- Lênin khẳng định quân đội sẽ mất đi khi nào?", opts: ["Khi không còn xung đột vũ trang và các cuộc chiến tranh.", "Khi giai cấp, nhà nước và những điều kiện sinh ra nó bị tiêu vong", "Khi không còn mâu thuẫn và xung đột giữa các quốc gia, dân tộc.", "Cả 3 phương án"], ans: 1 },
+            { id: 16, q: "Chủ nghĩa Mác-Lênin khẳng định yếu tố nào quyết định sức mạnh chiến đấu của quân đội?", opts: ["Quân số, tổ chức, cơ cấu biên chế.", "Yếu tố chính trị tinh thần và kỷ luật.", "Số lượng, chất lượng vũ khí trang bị kỹ thuật.", "Trình độ huấn luyện và thể lực"], ans: 1 },
+            { id: 17, q: "Theo Hồ Chí Minh, quân đội nhân dân Việt Nam mang bản chất giai cấp nào?", opts: ["Bản chất của tầng lớp trí thức.", "Bản chất của giai cấp nông dân.", "Bản chất của giai cấp công, nông.", "Bản chất của giai cấp công nhân"], ans: 3 },
+            { id: 18, q: "Tổ chức trực tiếp lãnh đạo, giáo dục và rèn luyện quân đội nhân dân Việt Nam?", opts: ["Đảng Cộng sản Việt Nam", "Nhà nước", "Quốc hội", "Chính phủ"], ans: 0 },
+            { id: 19, q: "Đảng Cộng sản Việt Nam lãnh đạo quân đội nhân dân Việt Nam theo nguyên tắc nào?", opts: ["Lãnh đạo trực tiếp về xây dựng quân đội.", "Lãnh đạo trực tiếp, toàn diện về mọi mặt.", "Lãnh đạo trực tiếp về tác chiến của quân đội.", "Lãnh đạo tuyệt đối, trực tiếp về mọi mặt."], ans: 3 },
+            { id: 20, q: "Chủ tịch Hồ Chí Minh khẳng định nhiệm vụ chính của quân đội ta là gì?", opts: ["Xây dựng một đội quân ngày càng hùng mạnh và sẵn sàng chiến đấu.", "Luôn sẵn sàng chiến đấu và chiến đấu thắng lợi trước mọi đối tượng.", "Bảo vệ vững chắc độc lập, chủ quyền, thống nhất toàn vẹn lãnh thổ.", "Cả 3 phương án."], ans: 3 },
+            { id: 21, q: "Chức năng cơ bản của quân đội nhân dân Việt Nam là gì?", opts: ["Chiến đấu, sẵn sàng chiến đấu.", "Đội quân chiến đấu, đội quân công tác, đội quân lao động sản xuất.", "Chiến đấu, lao động.", "Chiến đấu và tham gia giữ gìn hòa bình."], ans: 1 },
+            { id: 22, q: "Quan điểm của chủ nghĩa Mác - Lênin về bảo vệ Tổ quốc xã hội chủ nghĩa là gì?", opts: ["Bảo vệ Tổ Quốc là nhiệm vụ quan trọng của toàn dân tộc.", "Bảo vệ Tổ quốc là một tất yếu khách quan.", "Bảo vệ Tổ quốc xã hội chủ nghĩa là một tất yếu khách quan.", "Bảo vệ Tổ quốc là nhiệm vụ cấp bách của mọi lực lượng."], ans: 2 },
+            { id: 23, q: "Quan điểm của chủ nghĩa Mác - Lênin về bảo vệ Tổ quốc xã hội chủ nghĩa là trách nhiệm của ai?", opts: ["Quân đội nhân dân, công an nhân dân...", "Mọi tầng lớp và toàn thể giai cấp công nhân...", "Là nghĩa vụ, trách nhiệm của toàn dân tộc, toàn thể giai cấp công nhân.", "Của toàn dân tộc, toàn thể giai cấp công nhân và nhân dân lao động."], ans: 3 },
+            { id: 24, q: "Tư tưởng xuyên suốt trong cuộc đời hoạt động cách mạng của Hồ Chí Minh?", opts: ["Độc lập dân tộc thống nhất toàn vẹn lãnh thổ, lãnh hải.", "Ý chí quyết tâm giải phóng dân tộc, bảo vệ Tổ quốc.", "Bảo vệ độc lập dân tộc và công nghiệp hóa, hiện đại hóa đất nước.", "Giành độc lập dân tộc, tiến lên xây dựng CNXH và bảo vệ vững chắc Tổ quốc."], ans: 3 },
+            { id: 25, q: "Tư tưởng Hồ Chí Minh về sức mạnh bảo vệ tổ quốc XHCN là gì?", opts: ["Là sức mạnh của cả dân tộc và thời đại, sức mạnh quốc phòng toàn dân.", "Là sức mạnh của toàn dân, lấy lực lượng vũ trang làm nòng cốt.", "Là sức mạnh tổng hợp của cả dân tộc, cả nước, kết hợp với sức mạnh thời đại.", "Là sức mạnh của lực lượng vũ trang nhân dân, sức mạnh quốc phòng toàn dân."], ans: 2 },
+            { id: 26, q: "Nền quốc phòng toàn dân mang tính chất gì?", opts: ["Là nền quốc phòng 'vì dân, do dân, của dân'", "Là nền quốc phòng mang tính giai cấp, nhân dân sâu sắc.", "Là nền quốc phòng bảo vệ quyền lợi của dân.", "Là nền quốc phòng 'của quân đội, công an dân quân tự vệ'."], ans: 0 },
+            { id: 27, q: "Sức mạnh của nền an ninh nhân dân được tạo bởi yếu tố nào?", opts: ["Con người và sự đoàn kết ủng hộ của nhân dân...", "Tinh thần, vật chất, sự đoàn kết và truyền thống dựng nước, giữ nước của toàn dân tộc.", "Sự đoàn kết của toàn dân tộc và sự ủng hộ của nhân dân yêu chuộng hòa bình.", "Sức mạnh của nền kinh tế của đất nước."], ans: 1 },
+            { id: 28, q: "Nền quốc phòng toàn dân, an ninh nhân dân của ta có mấy đặc trưng?", opts: ["5", "6", "4", "3"], ans: 0 },
+            { id: 29, q: "Đặc trưng của nền quốc phòng toàn dân, an ninh nhân dân của nước ta?", opts: ["Xây dựng chủ nghĩa xã hội và bảo vệ Tổ quốc Việt Nam XHCN.", "Chỉ có mục đích duy nhất là tự vệ chính đáng.", "Xây dựng chủ nghĩa xã hội, thống nhất toàn vẹn lãnh thổ.", "Thực hiện thắng lợi hai nhiệm vụ chiến lược xây dựng và bảo vệ Tổ Quốc."], ans: 1 },
+            { id: 30, q: "Nhiệm vụ xây dựng nền quốc phòng toàn dân an ninh nhân dân hiện nay là gì?", opts: ["Xây dựng sức mạnh chiến đấu tổng hợp cho Quân đội và Công an", "Xây dựng lực lượng QP,AN đáp ứng yêu cầu bảo vệ vững chắc Tổ quốc VNXHCN.", "Xây dựng tiềm lực chính trị, quân sự, kinh tế và khoa học công nghệ.", "Xây dựng lực lượng vũ trang nhân dân đáp ứng yêu cầu của QP, AN."], ans: 1 },
+            { id: 31, q: "Xây dựng tiềm lực quốc phòng, an ninh cần tập trung vào mấy tiềm lực?", opts: ["3", "4", "5", "6"], ans: 1 },
+            { id: 32, q: "Vị trí của tiềm lực chính trị tinh thần trong xây dựng tiềm lực quốc phòng, an ninh là gì?", opts: ["Là nhân tố cơ bản tạo nên sức mạnh của quốc phòng, an ninh.", "Là cơ sở vật chất của các tiềm lực khác và sức mạnh quân sự, an ninh.", "Là cơ sở vật chất kĩ thuật có thể huy động phục vụ cho quốc phòng, an ninh.", "Là biểu hiện tập trung, trực tiếp sức mạnh quân sự, an ninh."], ans: 0 },
+            { id: 33, q: "Tiềm lực kinh tế của nền QPTD, ANND được biểu hiện như thế nào?", opts: ["Ở nhân lực, vật lực, tài lực của quốc gia có thể huy động cho QP,AN", "Là khả năng về kinh tế của đất nước có thể huy động nhằm phục vụ cho QP,AN.", "Là khả năng về chính trị, tinh thần có thể huy động...", "Là biểu hiện tập trung, trực tiếp sức mạnh quân sự, an ninh."], ans: 1 },
+            { id: 34, q: "Xây dựng tiềm lực quân sự, an ninh cần tập trung vào nội dung nào?", opts: ["Phải huy động tổng lực sức mạnh khoa học, công nghệ.", "Thực hiện tốt công tác bồi dưỡng đội ngũ cán bộ khoa học.", "Phát triển kinh tế đất nước với phát triển khoa học, kỹ thuật.", "Xây dựng lực lượng vũ trang nhân dân vững mạnh toàn diện."], ans: 3 },
+            { id: 35, q: "Thế trận quốc phòng toàn dân, an ninh nhân dân?", opts: ["Tổ chức, bố trí và sử dụng lực lượng để hoạt động tác chiến...", "Là sự tổ chức, bố trí lực lượng, tiềm lực mọi mặt của đất nước...", "Làm thất bại mọi âm mưu, thủ đoạn của địch.", "Bố trí, quy hoạch các vùng kinh tế trọng."], ans: 1 },
+            { id: 36, q: "Mục đích của chiến tranh nhân dân Việt Nam là gì?", opts: ["Nâng cao khả năng sẵn sàng chiến đấu của lực lượng vũ trang.", "Mở rộng mối quan hệ với các nước trong khu vực và quốc tế.", "Bảo vệ vững chắc độc lập chủ quyền, thống nhất, toàn vẹn lãnh thổ.", "Cả 3 nội dung trên."], ans: 2 },
+            { id: 37, q: "Đối tượng tác chiến của chiến tranh nhân dân bảo vệ Tổ quốc là ai?", opts: ["Chủ nghĩa đế quốc và chủ nghĩa Hồi giáo cực đoan.", "Các thế lực phản động và chủ nghĩa Hồi giáo cực đoan.", "Chủ nghĩa đế quốc, chủ nghĩa cực đoan.", "Chủ nghĩa đế quốc và các thế lực phản động"], ans: 3 },
+            { id: 38, q: "Thủ đoạn chủ yếu của kẻ thù khi xâm lược nước ta trong giai đoạn đầu là gì?", opts: ["Bao vây, phong toả, sau sử dụng hoả lực đánh bất ngờ, ồ ạt.", "Sử dụng các biện pháp bạo loạn lật đổ chính quyền từ bên trong.", "Chỉ thực hiện bao vây kinh tế.", "Thực hành thôn tính lãnh thổ."], ans: 0 },
+            { id: 39, q: "Điểm mạnh của địch khi tiến hành xâm lược nước ta?", opts: ["Sức mạnh quân sự, kinh tế và tiềm lực khoa học công nghệ", "Sức mạnh chính trị", "Sức mạnh ngoại giao", "Sức mạnh văn hóa"], ans: 0 },
+            { id: 40, q: "Khi tiến hành chiến tranh xâm lược nước ta, địch có điểm yếu gì?", opts: ["Đây là cuộc chiến tranh chính nghĩa, không bị nhân loại phản đối.", "Đây là cuộc chiến tranh phi nghĩa, chắc chắn bị nhân loại tiến bộ phản đối.", "Đây là cuộc chiến tranh trên không khó khăn cho việc triển khai lực lượng.", "Đây là cuộc chiến tranh trên biển khó khăn cho việc triển khai lực lượng."], ans: 1 },
+            { id: 41, q: "Chiến tranh nhân dân Việt Nam bảo vệ Tổ quốc có mấy tính chất?", opts: ["3", "4", "5", "6"], ans: 0 },
+            { id: 42, q: "Chiến tranh nhân dân Việt Nam bảo vệ Tổ quốc có tính chất gì?", opts: ["Là cuộc chiến tranh mang tính hiện đại.", "Là cuộc chiến tranh do lực lượng vũ trang tiến hành.", "Là cuộc chiến tranh giành độc lập dân tộc.", "Là cuộc chiến tranh giải phóng dân tộc."], ans: 0 },
+            { id: 43, q: "Tính chất hiện đại của chiến tranh nhân dân Việt Nam bảo vệ Tổ quốc là gì?", opts: ["Hiện đại về vũ khí, trang bị, tri thức và nghệ thuật quân sự.", "Hiện đại về vũ khí, trang bị, khoa học và nghệ thuật quân sự.", "Hiện đại về vũ khí, trang bị, kỹ thuật, tri thức và con người.", "Hiện đại về vũ khí, trang bị, con người và nghệ thuật quân sự."], ans: 0 },
+            { id: 44, q: "Chiến tranh nhân dân Việt Nam bảo vệ Tổ quốc có mấy đặc điểm?", opts: ["3", "4", "5", "6"], ans: 1 },
+            { id: 45, q: "Chiến tranh ND bảo vệ TQ, nhằm thực hiện những mục tiêu lớn của thời đại là gì?", opts: ["Hoà bình, độc lập dân tộc, dân chủ và tiến bộ xã hội.", "Là độc lập dân tộc, dân chủ và công bằng xã hội.", "Dân giàu, nước mạnh xã hội dân chủ và văn minh.", "Dân giàu , nước mạnh xã hội dân chủ, công bằng, văn minh."], ans: 0 },
+            { id: 46, q: "Khi tiến hành chiến hành xâm lược nước ta, địch thực hiện phương châm?", opts: ["Đánh nhanh, thắng nhanh; kết hợp tiến công QS từ bên ngoài và bạo loạn từ bên trong...", "Đánh chắc tiến chắc", "Đánh lâu dài", "Phòng ngự phản công"], ans: 0 },
+            { id: 47, q: "Có mấy quan điểm của Đảng trong chiến tranh nhân dân bảo vệ Tổ quốc?", opts: ["3", "4", "5", "6"], ans: 3 },
+            { id: 48, q: "Vì sao Đảng ta khẳng định phải tiến hành chiến tranh nhân dân, thực hiện toàn dân đánh giặc?", opts: ["Là điều kiện để phát huy sức mạnh của lực lượng dân quân tự vệ...", "Là điều kiện để phát huy sức mạnh của quân đội, công an...", "Là điều kiện để phát huy sức mạnh của bộ đội chủ lực...", "Là điều kiện để phát huy cao nhất sức mạnh tổng hợp trong cuộc chiến tranh."], ans: 3 },
+            { id: 49, q: "Lực lượng nòng cốt cho toàn dân đánh giặc tiến hành chiến tranh nhân dân bảo vệ tổ quốc?", opts: ["Lực lượng vũ trang nhân dân", "Quần chúng nhân dân", "Dân quân tự vệ", "Bộ đội chủ lực"], ans: 0 },
+            { id: 50, q: "Lực lượng vũ trang nhân dân ba thứ quân gồm những thứ quân nào?", opts: ["Bộ đội chủ lực và bộ đội địa phương.", "Bộ đội chủ lực, bộ đội địa phương và công an.", "Tổ chức vũ trang của quân đội nhân dân Việt Nam.", "Dân quân tự vệ, bộ đội địa phương và bộ đội chủ lực."], ans: 3 },
+            { id: 51, q: "Lực lượng nòng cốt cho toàn dân đánh giặc trên chiến trường cả nước?", opts: ["Lực lượng vũ trang nhân dân", "Bộ đội chủ lực", "Dân quân tự vệ", "Công an nhân dân"], ans: 0 },
+            { id: 52, q: "Muốn duy trì được sức mạnh để đánh thắng kẻ thù xâm lược, ta cần phải làm gì?", opts: ["Có tiềm lực kinh tế quân sự nhất định bảo đảm cho tác chiến giành thắng lợi.", "Phát huy sức mạnh của lực lượng dân quân tự vệ trong chiến tranh.", "Phát huy sức mạnh của lực lượng quân đội trong chiến tranh.", "Hiện đại về vũ khí, trang bị, khoa học và nghệ thuật quân sự."], ans: 0 },
+            { id: 53, q: "Có mấy nội dung chủ yếu của chiến tranh nhân dân bảo vệ Tổ quốc?", opts: ["3", "4", "5", "6"], ans: 0 },
+            { id: 54, q: "Nội dung chủ yếu của chiến tranh nhân dân bảo vệ Tổ quốc?", opts: ["Chuẩn bị phương án tác chiến.", "Chuẩn bị quân số, vũ khí.", "Chuẩn bị khu vực phòng thủ.", "Tổ chức thế trận chiến tranh nhân dân."], ans: 3 },
+            { id: 55, q: "Thế trận của chiến tranh nhân dân là gì?", opts: ["Là sự tổ chức bố trí để tiến hành chiến tranh và hoạt động tác chiến.", "Là trận địa tập kích để tiến hành chiến tranh và hoạt động tác chiến.", "Là sự tổ chức bố trí lực lượng để tiến hành chiến tranh và hoạt động tác chiến.", "Là trận địa tiến công để tiến hành chiến tranh..."], ans: 2 },
+            { id: 56, q: "Lực lượng vũ trang nhân dân Việt Nam bao gồm tổ chức nào?", opts: ["Các tổ chức vũ trang và bán vũ trang của nhân dân Việt Nam.", "Lực lượng quân đội nhân dân và công an nhân dân Việt Nam.", "Các tổ chức vũ trang và phi vũ trang của nhân dân Việt Nam.", "Các tổ chức bán quân đội và phi vũ trang của nhân dân Việt Nam."], ans: 0 },
+            { id: 57, q: "Lực lượng vũ trang nhân dân có mấy nhiệm vụ?", opts: ["3", "4", "5", "6"], ans: 0 },
+            { id: 58, q: "Nhiệm vụ chủ yếu của lực lượng vũ trang nhân dân là gì?", opts: ["Phối hợp chặt chẽ chống quân địch từ bên ngoài vào và bạo loạn lật đổ từ bên trong.", "Chiến đấu giành và giữ độc lập, chủ quyền thống nhất và toàn vẹn lãnh thổ.", "Tổ chức lực lượng chiến tranh nhân dân và thế trận chiến tranh nhân dân.", "Tổ chức lực lượng quân chủng rộng rãi xây dựng nền QPTD-ANND"], ans: 1 },
+            { id: 59, q: "Có mấy đặc điểm liên quan đến xây dựng LLVTND?", opts: ["5", "3", "6", "4"], ans: 1 },
+            { id: 60, q: "Đặc điểm liên quan đến xây dựng lực lượng vũ trang nhân dân là gì?", opts: ["Bảo vệ chế độ XHCN và những thành quả cách mạng trong điều kiện QT đã thay đổi...", "Xây dựng lực lượng chiến tranh nhân dân và thế trận...", "Xây dựng dựng lực lượng vũ trang nhân dân trong điều kiện quốc tế đã thay đổi, có nhiều diễn biến phức tạp.", "Xây dựng đất nước và xây dựng nền QPTD..."], ans: 2 },
+            { id: 61, q: "Xây dựng LLVTND trong điều kiện quốc tế đã thay đổi có nhiều diễn biến phức tạp, khu vực ĐNA vẫn tiềm ẩn yếu tố nào?", opts: ["Chủ nghĩa đế quốc đẩy mạnh chiến lược 'Diễn biến hòa bình'.", "Tranh chấp khu vực biển đông ngày cùng phức tạp.", "Chưa có tiếng nói chung trong giải quyết các vấn đề trong vực.", "Các nước lớn tăng cường ảnh hưởng của mình để lôi kéo các nước ASEAN."], ans: 1 },
+            { id: 62, q: "Thực trạng còn tồn tại trong LLVTND?", opts: ["Về chính trị chưa tương xứng; khả năng SSCĐ chưa đáp ứng; chính quy chuyển biến chậm; trang bị lạc hậu...", "Về kinh tế", "Về ngoại giao", "Về văn hóa"], ans: 0 },
+            { id: 63, q: "Có mấy quan điểm, nguyên tắc cơ bản xây dựng LLVTND?", opts: ["3", "4", "5", "6"], ans: 1 },
+            { id: 64, q: "Quan điểm, nguyên tắc nào trong xây dựng LLVTND giữ vai trò cơ bản, quan trọng nhất?", opts: ["Giữ vững và tăng cường sự lãnh đạo của Đảng Cộng sản Việt Nam đối với LLVTND.", "Tự lực tự cường xây dựng lực lượng vũ trang.", "Xây dựng lực lượng vũ trang nhân dân lấy chất lượng làm chính...", "Bảo đảm lực lượng vũ trang nhân dân luôn trong tư thế sẵn sàng chiến đấu..."], ans: 0 },
+            { id: 65, q: "Giữ vững và tăng cường sự lãnh đạo của Đảng đối với LLVTND để làm gì?", opts: ["Giữ vững và tăng cường sự lãnh đạo của ĐCS VN đối với quân đội.", "Đảng Cộng sản Việt Nam là lực lượng duy nhất nắm quyền lãnh đạo LLVTND.", "Đảng Cộng sản Việt Nam độc tôn duy nhất nắm quyền lãnh đạo LLVTND tuyệt đối, trực tiếp về mọi mặt.", "Giữ vững và tăng cường sự lãnh đạo của Đảng cộng sản Việt Nam đối với công dân."], ans: 2 },
+            { id: 66, q: "Nội dung không đúng với quan điểm, nguyên tắc của Đảng về xây dựng LLVT hiện nay?", opts: ["Giữ vững, tăng cường sự lãnh đạo của Đảng đối với lực lượng vũ trang.", "Xây dựng LLVT lấy chất lượng là chính, lấy xây dựng chính trị làm cơ sở.", "Tự lực tự cường xây dựng lực lượng vũ trang nhân dân.", "Lực lượng vũ trang nhân dân lấy số lượng làm chính, lấy giáo dục làm cơ sở."], ans: 3 },
+            { id: 67, q: "Tại sao phải tự lực tự cường trong xây dựng LLVTND?", opts: ["Tính độc lập, tự chủ để nâng cao tinh thần trách nhiệm của cán bộ, chiến sĩ.", "Để giữ vững tính độc lập, tự chủ, chủ động không bị chi phối ràng buộc.", "Độc lập, chủ động không bị chi phối ràng buộc là nhiệm vụ của LLVT.", "Giữ vững tính độc lập, tự chủ là một yêu cầu tất yếu khách quan."], ans: 1 },
+            { id: 68, q: "Để bảo đảm LLVTND luôn trong tư thế SS chiến đấu cần làm tốt nội dung?", opts: ["Tư thế sẵn sàng chiến đấu, bảo vệ an ninh chính trị, trật tự an toàn xã hội, hoàn thành tốt nhiệm vụ trong mọi tình huống", "Tập trung phát triển kinh tế", "Mở rộng quan hệ ngoại giao", "Tăng cường quân số"], ans: 0 },
+            { id: 69, q: "Phương hướng xây dựng quân đội, công an nhân dân là gì?", opts: ["Cách mạng, tinh nhuệ, hiện đại.", "Chính quy, tinh nhuệ, hiện đại", "Cách mạng, chính quy, tinh nhuệ, từng bước hiện đại.", "Cách mạng chính quy, tinh nhuệ, hiện đại"], ans: 2 },
+            { id: 70, q: "Biện pháp cơ bản xây dựng LLVTND?", opts: ["Xây dựng quân đội cách mạng, chính quy, tinh nhuệ, từng bước hiện đại.", "Nâng cao chất lượng huấn luyện, chú trọng xây dựng số lượng.", "Từng bước giải quyết yêu cầu về vũ khí trang bị kỹ thuật của LLVTND.", "Chú trọng xây dựng lực lượng quân đội nhân dân vững mạnh về mọi mặt."], ans: 2 },
+            { id: 71, q: "Cơ sở lý luận chỉ ra sự tác động giữa kinh tế xã hội với QP- AN như thế nào?", opts: ["Kinh tế quyết định đến sức mạnh của quân đội.", "Kinh tế quyết định đến sự ra đời của lực lượng vũ trang.", "Kinh tế quyết định đến nguồn gốc ra đời, sức mạnh của QP-AN.", "Kinh tế quyết định đến tiềm lực chính trị tinh thần của QP- AN."], ans: 2 },
+            { id: 72, q: "Tác động của kinh tế đối với QP- AN thể hiện như thế nào?", opts: ["Bản chất của nền QP - AN quyết định bản chất của chế độ kinh tế xã hội.", "Bản chất của chế độ xã hội quyết định bản chất của nền kinh tế.", "Bản chất của chế độ kinh tế xã hội không quyết định đến bản chất của QP - AN.", "Bản chất của chế độ kinh tế xã hội quyết định đến bản chất của QP - AN"], ans: 3 },
+            { id: 73, q: "Vai trò kinh tế đối với quốc phòng, đã được Ăng-ghen khẳng định?", opts: ["'Thắng lợi hay thất bại của chiến tranh đều phụ thuộc vào điều kiện kinh tế'", "'Bản chất xã hội của chiến tranh quyết định bản chất xã hội của nền kinh tế'", "'Thắng lợi hay thất bại của chiến tranh quyết định thắng lợi hay thất bại của nền kinh tế'.", "'Bản chất của chiến tranh quyết định bản chất kinh tế, chính trị...'"], ans: 0 },
+            { id: 74, q: "Nội dung tác động tích cực của QP - AN đối với kinh tế?", opts: ["Tạo môi trường hòa bình, ổn định lâu dài, tạo điều kiện thuận lợi cho phát triển kinh tế-xã hội", "Thúc đẩy xuất khẩu", "Tăng cường thu hút vốn FDI", "Tạo ra nhiều việc làm"], ans: 0 },
+            { id: 75, q: "Nội dung tác động tiêu cực của QP - AN đối với kinh tế?", opts: ["Có thể dẫn đến hủy hoại môi trường sinh thái.", "Làm cho xuất hiện lũ quét đầu nguồn.", "Làm cho kinh tế các vùng, miền kém phát triển.", "Làm biến đổi khí hậu ở nhiều vùng."], ans: 0 },
+            { id: 76, q: "Cơ sở thực tiễn của sự kết hợp phát triển KT- XH với tăng cường củng cố QP-AN ở nước ta từ khi Đảng ra đời, có mấy giai đoạn?", opts: ["2", "3", "4", "5"], ans: 1 },
+            { id: 77, q: "Kết hợp phát triển KT-XH với tăng cường cùng cố QP-AN và đối ngoại có mấy nội dung?", opts: ["2", "3", "4", "5"], ans: 3 },
+            { id: 78, q: "Nội dung kết hợp phát triển KTXH với tăng cường củng cố QPAN và đối ngoại ở nước ta?", opts: ["Thực hiện tốt công tác ngoại giao nhân dân đối với các nước.", "Thực hiện tốt công tác đối ngoại trong hoạt động QP- AN với các nước.", "Thực hiện tốt nguyên tắc bình đẳng tôn trọng độc lập, chủ quyền...", "Thực hiện tốt nguyên tắc bình đẳng, cùng có lợi, tôn trọng độc lập, chủ quyền và không can thiệp vào công việc nội bộ của nhau."], ans: 3 },
+            { id: 79, q: "Nội dung kết hợp kinh tế với QP- AN đối với vùng biển đảo?", opts: ["Chú trọng đầu tư phát triển các huyện đảo.", "Đẩy mạnh xuất khẩu hàng hóa thuỷ hải sản.", "Chú trọng đầu tư phát triển chương trình đánh bắt xa bờ.", "Chú trọng đầu tư phát triển vận tải đường biển"], ans: 2 },
+            { id: 80, q: "Để đối phó với các tình huống ở vùng biển đảo nước ta, cần thực hiện tốt nội dung nào?", opts: ["Mạnh dạn đầu tư xây dựng lực lượng nòng cốt và thế trận phòng thủ trên biển, đảo", "Đóng cửa biển", "Chỉ tập trung đánh bắt xa bờ", "Giao cho dân quân tự vệ quản lý"], ans: 0 },
+            { id: 81, q: "Nội dung kết hợp phát triển KT-XH với củng cố QPAN trong Nông, Lâm, Ngư nghiệp?", opts: ["Kết hợp trong nông, lâm, ngư nghiệp gắn với ứng phó với biến đổi khí hậu.", "Kết hợp trong nông, lâm, ngư nghiệp gắn với giải quyết tốt các vấn đề môi trường.", "Kết hợp trong nông, lâm, ngư nghiệp phải gắn với giải quyết tốt các vấn đề xã hội.", "Kết hợp trong nông, lâm, ngư nghiệp gắn với việc định canh, định cư."], ans: 3 },
+            { id: 82, q: "Nội dung kết hợp phát triển KT- XH với QP - AN, trong chiến lược bảo vệ TQ?", opts: ["Phát huy tốt vai trò chủ trì của các cơ quân sự công an trong việc thẩm định đánh giá các dự án đầu tư.", "Phát huy tốt vai trò tham mưu của các cơ quan quân sự công an trong việc thẩm định đánh giá các dự án đầu tư.", "Phát huy tốt vai trò của các tổ chức, chính trị xã hội ở địa phương.", "Phát huy tốt vai trò của lực lượng dân quân tự vệ ở địa phương."], ans: 1 },
+            { id: 83, q: "Kết hợp phát triển KT- XH với tăng cường củng cố đối ngoại là?", opts: ["Giữ vững môi trường hòa bình, tạo điều kiện thuận lợi để xây dựng và bảo vệ Tổ quốc", "Mở rộng lãnh thổ", "Tăng cường xuất khẩu vũ khí", "Thu hút đầu tư nước ngoài vào quốc phòng"], ans: 0 },
+            { id: 84, q: "Có mấy giải pháp trong kết hợp phát triển KT-XH với tăng cường cũng cố QP-AN?", opts: ["3", "4", "5", "6"], ans: 2 },
+            { id: 85, q: "Giải pháp chủ yếu kết hợp phát triển KT-XH với tăng cường củng cố quốc phòng, an ninh?", opts: ["Tăng cường sự lãnh đạo của Đảng và hiệu lực quản lí nhà nước của chính quyền các cấp...", "Tăng cường viện trợ nước ngoài", "Giảm ngân sách quốc phòng", "Chỉ tập trung vào kinh tế"], ans: 0 },
+            { id: 86, q: "Nhà nước đầu tiên của nước ta có quốc hiệu gì?", opts: ["Nhà nước Âu Lạc.", "Nhà nước Văn Lang.", "Nhà nước Lạc Việt.", "Nhà nước Nam Việt."], ans: 1 },
+            { id: 87, q: "Những yếu tố nào tác động đến việc hình thành nghệ thuật đánh giặc của ông cha ta?", opts: ["Địa lý, kinh tế, chính trị văn hóa - xã hội.", "Nông nghiệp, lâm nghiệp, ngư nghiệp.", "Dân tộc, văn hóa, Địa hình - Thời tiết.", "Chính trị ổn định, mưu kế, cách đánh du kích."], ans: 0 },
+            { id: 88, q: "Những cuộc chiến tranh giữ nước đầu tiên nhân dân ta chống lại kẻ thù nào?", opts: ["Quân Nguyên, Nam Hán.", "Quân nhà Hán, nhà Lương.", "Quân Tần, Triệu Đà.", "Quân nhà Tùy, nhà Đường."], ans: 2 },
+            { id: 89, q: "Cuộc chiến tranh chống quân Minh do Hồ Quý Ly lãnh đạo thất bại do đâu?", opts: ["Quá thiên về phòng thủ.", "Không phát động toàn dân đánh giặc.", "Tổ chức phân công chiến lược không đúng thời cơ.", "Cả 3 phương án."], ans: 1 },
+            { id: 90, q: "Nghệ thuật đánh giặc của ông cha ta gồm mấy nội dung?", opts: ["7", "6", "5", "4"], ans: 1 },
+            { id: 91, q: "Mưu đánh giặc của ông cha ta là gì?", opts: ["Lừa địch vào chỗ sơ hở, đánh vào chỉ huy, nơi ít phòng bị.", "Lừa địch, đánh vào chỉ huy, nơi sơ hở, không phòng bị.", "Lừa địch, đánh vào chỗ yếu, chỗ sơ hở, ít phòng bị.", "Lừa địch vào chỗ yếu, đánh chỗ hở, không phòng bị."], ans: 2 },
+            { id: 92, q: "Kế đánh giặc của ông cha ta là gì?", opts: ["Lừa địch theo ý định của ta, chủ động dành thế đánh, buộc địch đánh theo ý định của ta.", "Điều địch theo ý của ta, dành thế chủ động, buộc địch đánh theo cách đánh của ta.", "Lừa địch theo ý định của ta, dành chủ động thế đánh, buộc địch đánh theo ý định của ta.", "Điều địch theo ý định của ta, giành quyền chủ động, buộc địch đánh theo cách đánh của ta."], ans: 3 },
+            { id: 93, q: "Nghệ thuật kết hợp đấu tranh giữa các mặt trận của ông cha gồm những mặt trận nào?", opts: ["Chính trị, an ninh, kinh tế, binh vận.", "Kinh tế, văn hóa, quân sự, binh vận.", "Chính trị, quân sự, ngoại giao, binh vận.", "Kinh tế, binh vận, văn hóa, du lịch"], ans: 2 },
+            { id: 94, q: "Nghệ thuật quân sự VN từ khi có Đảng lãnh đạo gồm mấy bộ phận hợp thành?", opts: ["6", "4", "3", "5"], ans: 2 },
+            { id: 95, q: "Cơ sở hình thành nghệ thuật quân sự Việt Nam từ khi có Đảng lãnh đạo?", opts: ["Nghệ thuật quân sự Việt Nam, Chủ nghĩa Mác- Lênin về chiến tranh...", "Truyền thống đánh giặc của ông cha, Chủ nghĩa Mác- Lênin về chiến tranh, quân đội, bảo vệ tổ quốc, tư tưởng quân sự Hồ Chí Minh.", "Nghệ thuật đánh giặc của ông cha, Chủ nghĩa Mác- Lênin, tư tưởng Hồ Chí Minh.", "Truyền thống đánh giặc của ông cha, Chủ nghĩa Mác- Lênin về chiến tranh..."], ans: 1 },
+            { id: 96, q: "Đánh giá kẻ thù trong kháng chiến chống Mỹ, Đảng ta đưa ra nhận định?", opts: ["Mĩ giàu nhưng không mạnh", "Mĩ rất mạnh", "Mĩ yếu về kinh tế", "Mĩ không có vũ khí hiện đại"], ans: 0 },
+            { id: 97, q: "Trong chiến lược quân sự, xác định mở đầu và kết thúc chiến tranh đúng lúc để?", opts: ["Nhằm giành thắng lợi sớm nhất, hạn chế địch phản công lại mức thấp nhất.", "Nhằm giành thắng lợi trọn vẹn nhất nhưng hạn chế tổn thất đến mức thấp nhất.", "Nhằm giành thắng lợi sớm nhất.", "Nhằm hạn chế địch phản công lại mức thấp nhất."], ans: 1 },
+            { id: 98, q: "Nghệ thuật chiến dịch là gì?", opts: ["Kinh nghiệm và thực tiễn chỉ đạo tác chiến.", "Kinh nghiệm và thực tiễn chỉ đạo huấn luyện.", "Lý luận và thực tiễn, thực hành chiến dịch và các hoạt động tác chiến", "Là việc tổ chức hậu cần"], ans: 2 },
+            { id: 99, q: "Trong chống Pháp, chống Mỹ quân đội nhân dân Việt Nam sử dụng loại hình chiến dịch nào?", opts: ["Phản công, phòng ngự, phòng không, tiến công tổng hợp.", "Phòng thủ đề công, phản công, phòng ngự, phòng không.", "Phản công, phòng ngự, tiến công tổng hợp, tác chiến điện tử.", "Phản công, phòng ngự, phòng không, tác chiến điện tử."], ans: 0 },
+            { id: 100, q: "Bài học kinh nghiệm về nghệ thuật quân sự vào sự nghiệp bảo vệ Tổ quốc có mấy nội dung?", opts: ["5", "3", "4", "6"], ans: 3 },
+            { id: 101, q: "Quốc gia được cấu thành bởi mấy yếu tố?", opts: ["5", "4", "3", "2"], ans: 1 },
+            { id: 102, q: "Lãnh thổ quốc gia?", opts: ["Là phạm vi không gian được giới hạn bởi biên giới quốc gia, thuộc chủ quyền hoàn toàn và đầy đủ của một quốc gia", "Là vùng đất liền", "Là vùng biển", "Là vùng trời"], ans: 0 },
+            { id: 103, q: "Chủ quyền quốc gia?", opts: ["Là quyền làm chủ một cách độc lập, toàn vẹn và đầy đủ về mọi mặt.", "Là một bộ phận của chủ quyền lãnh thổ quốc gia.", "Là quyền làm chủ toàn vẹn và đầy đủ vùng đất, vùng nước, vùng trời.", "Là một bộ phận cấu thành của lãnh thổ quốc gia."], ans: 0 },
+            { id: 104, q: "Lãnh thổ quốc gia được hình thành bởi mấy bộ phận?", opts: ["Vùng đất, vùng biển, vùng trời thuộc lãnh thổ quốc gia", "Vùng đất, vùng nước, vùng nội thủy và nội địa", "Vùng đất, vùng biển, vùng trời và lãnh thổ quốc gia đặc biệt", "Vùng đất, vùng trời, vùng nội thủy và vùng đặc quyền kinh tế"], ans: 2 },
+            { id: 105, q: "Lãnh thổ quốc gia đặc biệt gồm?", opts: ["Là lãnh thổ đặc thù tồn tại hợp pháp trong lòng một quốc gia khác", "Là loại lãnh thổ quốc gia đặc biệt được thực hiện theo công ước chung...", "Lãnh thổ tồn tại trong một quốc gia khác hoặc trên vùng biển, vùng trời quốc tế (đại sứ quán, tàu thuyền, máy bay mang quốc kỳ)", "Lãnh thổ quốc gia đặc biệt được quy định chung..."], ans: 2 },
+            { id: 106, q: "Khái niệm về đường cơ sở?", opts: ["Là đường gãy khúc nối liền các điểm được lựa chọn tại ngấn nước thủy triều thấp nhất...", "Là đường thẳng", "Là đường biên giới trên đất liền", "Là ranh giới vùng đặc quyền kinh tế"], ans: 0 },
+            { id: 107, q: "Có mấy loại đường cơ sở dùng để tính chiều rộng lãnh hải?", opts: ["5", "4", "3", "2"], ans: 3 },
+            { id: 108, q: "Vùng biển nào ở nước ta có chế độ pháp lý như lãnh thổ đất liền?", opts: ["Vùng nội thủy", "Vùng thềm lục địa", "Vùng tiếp giáp lãnh hải", "Vùng đặc quyền kinh tế"], ans: 0 },
+            { id: 109, q: "Lãnh hải Việt Nam có chiều rộng bao nhiêu hải lý?", opts: ["12", "18", "20", "24"], ans: 0 },
+            { id: 110, q: "Vùng tiếp giáp lãnh hải Việt Nam có chiều rộng bao nhiêu hải lý?", opts: ["12", "24", "200", "350"], ans: 0 },
+            { id: 111, q: "Vùng đặc quyền kinh tế rộng bao nhiêu hải lý tính từ đường biên giới quốc gia trên biển?", opts: ["12", "188", "200", "350"], ans: 2 },
+            { id: 112, q: "Khái niệm về thềm lục địa?", opts: ["Là vùng đáy biển và lòng đất dưới đáy biển, tiếp liền và nằm ngoài lãnh hải.", "Là vùng đáy biến và lòng đất dưới đáy biển bên trong đường cơ sở", "Là vùng đáy biển và lòng đất dưới đáy biển bên ngoài nội thủy", "Là phần đáy biển và lòng đất dưới đáy biển bên ngoài đường cơ sở"], ans: 0 },
+            { id: 113, q: "Thềm lục địa Việt Nam có chiều rộng bao nhiêu hải lý tính từ đường cơ sở?", opts: ["12", "24", "200", "350"], ans: 2 },
+            { id: 114, q: "Việt Nam xác định có mấy vùng biển thuộc chủ quyền?", opts: ["4", "5", "6", "7"], ans: 1 },
+            { id: 115, q: "Nội dung xây dựng và bảo vệ chủ quyền lãnh thổ quốc gia?", opts: ["Xây dựng phát triển mọi mặt chính trị, kinh tế, văn hóa, xã hội, đối ngoại", "Xác lập và bảo vệ quyền lập pháp, hành pháp và tư pháp của Việt Nam", "Bảo vệ sự toàn vẹn lãnh thổ của đất nước", "Cả 3 phương án trên"], ans: 3 },
+            { id: 116, q: "Biên giới quốc gia Việt Nam được cấu thành bởi mấy bộ phận?", opts: ["3", "5", "6", "4"], ans: 3 },
+            { id: 117, q: "Biên giới quốc gia trên biển được xác định?", opts: ["Là phân định lãnh thổ trên biển giữa các quốc gia có bờ biển liền kề hay đối diện nhau; là ranh giới phía ngoài của lãnh hải", "Là đường cơ sở", "Là mép nước biển", "Là giới hạn thềm lục địa"], ans: 0 },
+            { id: 118, q: "Biên giới quốc gia trên đất liền được xác lập trên cơ sở nào?", opts: ["Trên cơ sở tôn trọng chủ quyền do lịch sử đề lại", "Trên cơ sở thoả thuận giữa các quốc gia có lãnh thổ tiếp giáp với nhau", "Trên cơ sở tôn trọng hiến chương liên hợp quốc", "Cả 3 phương án trên"], ans: 1 },
+            { id: 119, q: "Biên giới quốc gia là?", opts: ["Là phần định lãnh thổ trên đất liền, trên các vùng biển, trên không, trong lòng đất với các quốc gia liền kề", "Là ranh giới trên đất liền và phía ngoài của lãnh hải...", "Là phần định vùng đất, vùng trời, vùng biển...", "Là đường và mặt phẳng thẳng đứng theo đường đó để xác định giới hạn lãnh thổ đất liền các đảo, quần đảo, vùng biển, lòng đất, vùng trời."], ans: 3 },
+            { id: 120, q: "Khu vực biên giới quốc gia trên đất liền được xác định như thế nào?", opts: ["Khu vực biên giới quốc gia trên đất liền gồm xã, phường, thị trân có chiều rộng tính từ đường biên giới trở vào nơi hẹp nhất là 100m, nơi rộng là 1000m", "Khu vực biên giới quốc gia trên đất liền gồm xã, phường, thị trấn có một phần địa giới hành chính trùng với biên giới quốc gia trên đất liền", "Khu vực biên giới quốc gia trên đất liền gồm xã, phường, thị trấn có chiều rộng 10 km...", "Cả 3 phương án trên"], ans: 1 },
+            { id: 121, q: "Quan điểm của Đảng và nhà nước ta về xây dựng và bảo vệ chủ quyền lãnh thổ, biên giới quốc gia là gì?", opts: ["Chủ quyền lãnh thổ và biên giới quốc gia là bộ phận không thể tách rời...", "Chủ quyền lãnh thổ và biên giới quốc gia là yêu tô cơ bản bảo đảm...", "Chủ quyền lãnh thổ và biên giới quốc gia là nơi phát triển con người...", "Chủ quyền lãnh thổ và biên giới quốc gia là thiêng liêng bất khả xâm phạm của dân tộc Việt Nam"], ans: 3 },
+            { id: 122, q: "Trách nhiệm của sinh viên trong bảo vệ CQLT, BGQG?", opts: ["Không ngừng học tập, nâng cao nhận thức, thấy rõ ý nghĩa thiêng liêng, thực hiện tốt môn GDQP-AN", "Chỉ cần học tốt chuyên môn", "Tham gia dân quân tự vệ", "Đi du học để mở rộng kiến thức"], ans: 0 },
+            { id: 123, q: "Dân quân tự vệ là?", opts: ["Là LLVT quần chúng không thoát ly sản xuất, là thành phần LLVT nhân dân, bảo vệ Đảng, chính quyền, nhân dân...", "Là lực lượng chính quy", "Là bộ đội địa phương", "Là công an xã"], ans: 0 },
+            { id: 124, q: "Tổ chức nào lãnh đạo lực lượng dân quân tự vệ?", opts: ["Giám đốc các doanh nghiệp", "Ban chỉ huy quân sự các cấp", "Đảng bộ các cấp", "Ủy ban nhân dân các cấp"], ans: 2 },
+            { id: 125, q: "Lực lượng dân quân được tổ chức ở đâu?", opts: ["Tổ chức ở xã, phường, thị trấn.", "Cơ quan Nhà nước, tổ chức chính trị, kinh tế", "Tổ chức ở các làng bản, thôn xóm", "Cá 3 phương án"], ans: 0 },
+            { id: 126, q: "Trong chiến tranh nhân dân, dân quân tự vệ có vị trí như thế nào?", opts: ["Là lực lượng chiến lược", "Là lực lượng dự bị", "Là lực lượng hỗ trợ", "Là lực lượng hậu cần"], ans: 0 },
+            { id: 127, q: "Quy mô tổ chức của lực lượng dân quân tự vệ?", opts: ["Từ cấp tổ, tiểu đội, trung đội, đại đội, tiểu đoàn", "Chỉ có cấp tiểu đội", "Cấp trung đoàn", "Cấp sư đoàn"], ans: 0 },
+            { id: 128, q: "Phương châm xây dựng lực lượng dân quân tự vệ là?", opts: ["Chính quy, tinh nhuệ và từng bước hiện đại", "Chính quy tinh nhuệ, coi trọng chất lượng là chính", "Vững mạnh, rộng khắp, từng bước hiện đại", "Vững mạnh, rộng khắp, coi trọng chất lượng là chính"], ans: 3 },
+            { id: 129, q: "Cơ cấu ban chỉ huy quân sự cấp xã, phường, thị trấn gồm?", opts: ["Chỉ huy trưởng, chính trị viên và phó chỉ huy trưởng", "Xã đội trưởng, chính trị viên, xã đội phó", "Trung đội trưởng, phó trung đội trưởng, chính trị viên", "Thôn đội trưởng, chỉ huy trưởng, phó chỉ huy trưởng"], ans: 0 },
+            { id: 130, q: "Phương châm huấn luyện của lực lượng dự bị động viên?", opts: ["Cơ bản, thiết thực, vũng chắc, hiệu quả, chuyên sâu có trọng điểm", "Chất lượng, thiết thực, hiệu quả, tập trung có trọng tâm trọng điểm", "Vững mạnh, rộng khắp, coi trọng chất lượng là chính", "Lý thuyết đi đôi với thực hành, lấy thực hành làm chính"], ans: 1 },
+            { id: 131, q: "Lực lượng dự bị động viên được xây dựng để bổ sung cho lực lượng nào?", opts: ["Lực lượng tự vệ thường trực địa phương", "Lực lượng thường trực quân đội", "Lực lượng thường trực công an nhân dân", "Dân quân tự vệ, bồ đội địa phương"], ans: 1 },
+            { id: 132, q: "Mục đích của việc xây dựng lực lượng dự bị động viên?", opts: ["Để bổ sung cho lực lượng thường trực của quân đội", "Để bổ sung cho công an", "Để phát triển kinh tế", "Để bảo vệ biên giới"], ans: 0 },
+            { id: 133, q: "Quan điểm, nguyên tắc xây dựng lực lượng dự bị động viên?", opts: ["Xây dựng lực lượng dự bị động viên dưới sự lãnh đạo của Đảng các cấp", "Xây dựng lực lượng dự bị động viên đặt dưới sự quản lý chính phủ...", "Xây dựng lực lượng dự bị động viên đặt dưới sự quản lý điều hành của UBND...", "Xây dựng lực lượng dự bị động viên đặt dưới sự chỉ huy trực tiếp..."], ans: 0 },
+            { id: 134, q: "Nội dung xây dựng lực lượng dự bị động viên?", opts: ["Tạo nguồn, đăng ký và biên chế lực lượng dự bị động viên", "Tạo nguồn, đăng ký quản lý lực lượng dự bị động viên", "Tạo nguồn, đăng ký và tổ chức lực lượng dự bị động viên theo kế hoạch", "Tạo nguồn, đăng ký và kiểm tra lực lượng dự bị động viên theo quy định"], ans: 1 },
+            { id: 135, q: "Việc đăng ký, quản lý quân nhân dự bị được tiến hành ở đâu?", opts: ["Các đơn vị dự bị động viên hoặc phân tán tại các địa phương, cơ sở", "Tại bộ quốc phòng", "Tại các trường học", "Tại cơ quan công an"], ans: 0 },
+            { id: 136, q: "Động viên công nghiệp quốc phòng nhằm mục đích gì?", opts: ["Làm nòng cốt cho xây dựng, phát triển KT-XH và trong thực hiện chiến lược QP-AN...", "Phát triển công nghiệp nhẹ", "Tăng cường xuất khẩu", "Mở rộng giao thương quốc tế"], ans: 0 },
+            { id: 137, q: "Lực lượng nòng cốt bảo vệ an ninh quốc gia, giữ gìn trật tự, an toàn xã hội?", opts: ["Lực lượng bộ đội biên phòng", "Lực lượng quân đội", "Lực lượng công an", "Lực lượng cảnh sát biển"], ans: 2 },
+            { id: 138, q: "Quan điểm của chủ nghĩa Mác - Lê nin đánh giá vai trò của quần chúng nhân dân đối với sự phát triển của xã hội?", opts: ["Có vai trò thúc đầy", "Có vai trò quan trọng", "Có vai trò quyết định", "Có vai trò nền tảng"], ans: 2 },
+            { id: 139, q: "Đặc điểm của phong trào toàn dân bảo vệ an ninh Tổ quốc?", opts: ["Đối tượng tham gia phong trào gồm các cơ quan đoàn thể, chính quyền các cấp", "Đối tượng tham gia là các tổ chức chính trị xã hội ở các địa phương", "Đối tượng tham gia gồm các lực lượng làm nhiệm vụ thực thi pháp luật", "Đối tượng tham gia phong trào đa dạng, liên quan đến mọi người"], ans: 3 },
+            { id: 140, q: "Phương pháp xây dựng phong trào toàn dân bảo vệ an ninh Tổ quốc gồm mấy nội dung?", opts: ["4", "5", "6", "7"], ans: 1 },
+            { id: 141, q: "Bảo vệ an ninh quốc gia?", opts: ["Là phòng ngừng, phát hiện, ngăn chặn, đấu tranh làm thất bại các hoạt động xâm hại an ninh quốc gia", "Là bảo vệ biên giới", "Là giữ gìn an ninh trật tự giao thông", "Là phòng chống tội phạm ma túy"], ans: 0 },
+            { id: 142, q: "Mục tiêu quan trọng về bảo vệ an ninh quốc gia?", opts: ["Là các cơ quan ban ngành quốc phòng, kinh tế từ trung ương đến địa phương", "Là các đối tượng, địa điểm, công trình quan trọng về quốc phòng, an ninh", "Là những đối tượng, địa điểm, công trình, cơ sở về chính trị, an ninh, quốc phòng", "Là các mục tiêu trọng điểm, các cơ sở về chính trị, quốc phòng, kinh tế"], ans: 2 },
+            { id: 143, q: "Đâu là nhiệm vụ bảo vệ an ninh quốc gia?", opts: ["Bảo vệ sự toàn vẹn lãnh thổ của đất nước và các mục tiêu quan trọng", "Bảo vệ các công trình trọng điểm quốc gia trên đất liền, trên biển và trên không", "Bảo vệ sự phát triển bền vững của chế độ xã hội chủ nghĩa", "Bảo vệ bí mật nhà nước và các mục tiêu quan trọng về an ninh quốc gia"], ans: 3 },
+            { id: 144, q: "Biện pháp bảo vệ an ninh quốc gia?", opts: ["Vận động quần chúng, pháp luật, ngoại giao, kinh tế, khoa học kỹ thuật, nghiệp vụ, vũ trang", "Vận động quần chúng, pháp luật, ngoại giao, kinh tế, nghệ thuật quản sự, vũ trang.", "Vận động quần chúng,pháp luật, ngoại giao, kinh tế, kỹ thuật hình sự, vũ trang", "Vận động quần chúng nhân dân, pháp luật, ngoại giao, tư tưởng, văn hóa, nghiệp vụ, vũ trang"], ans: 0 },
+            { id: 145, q: "Nguyên tắc bảo vệ an ninh quốc gia?", opts: ["Đặt dưới sự lãnh đạo của Đảng Cộng sản Việt Nam, sự quản lý thống nhất của Nhà nước...", "Bảo vệ chế độ chính trị, Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam...", "Đầu tranh làm thất bại các hoạt động, âm mưu của các thế lực thù địch...", "Bảo đảm sự ổn định và phát triển bền vững của chế độ..."], ans: 0 },
+            { id: 146, q: "Nội dung bảo vệ an ninh quốc gia?", opts: ["Bảo vệ an ninh chính trị nội bộ, kinh tế, văn hóa, tư tưởng, dân tộc, tôn giáo, biên giới, thông tin", "Bảo vệ an ninh quân sự", "Bảo vệ an trật tự giao thông", "Bảo vệ an ninh môi trường"], ans: 0 },
+            { id: 147, q: "Nội dung giữ gìn trật tự an toàn xã hội?", opts: ["Đấu tranh có hiệu quả với phản động", "Đấu tranh chống gián điệp nước ngoài", "Đấu tranh phòng chống tội phạm", "Đấu tranh chống xâm phạm trật tự xã hội"], ans: 2 },
+            { id: 148, q: "Trong bảo vệ an ninh quốc gia, nội dung nào là trọng yếu, hàng đầu?", opts: ["Bảo vệ an ninh kinh tế", "Bảo vệ an ninh văn hóa tư tưởng", "Bảo vệ an ninh chính trị nội bộ", "Bảo vệ an ninh biên giới"], ans: 2 },
+            { id: 149, q: "Đối tượng xâm phạm trật tự an toàn xã hội?", opts: ["Phản động lưu vong", "Nguỵ quân, nguỵ quyền không chịu cải tạo", "Gián điệp, tình báo", "Tội phạm hình sự, tội phạm kinh tế, tội phạm ma túy..."], ans: 3 },
+            { id: 150, q: "Quan điểm của Đảng và nhà nước ta trong công tác bảo vệ an ninh quốc gia và giữ gìn trật tự an toàn xã hội?", opts: ["Phát huy vai trò trách nhiệm của quần chúng nhân dân...", "Phát huy vai trò tác dụng của HĐND và UBND...", "Phát huy sức mạnh tổng hợp của cả hệ thống chính trị đặt dưới sự lãnh đạo của Đảng, sự quản lý của nhà nước", "Phát huy trách nhiệm của các cơ quan nhà nước, các tổ chức đoàn thể..."], ans: 2 },
+            { id: 151, q: "Quân đội nhân dân Việt Nam do ai trực tiếp tổ chức lãnh đạo, giáo dục và rèn luyện?", opts: ["Đảng cộng sản Việt Nam.", "Chủ tịch Hồ Chí Minh.", "Đảng và Chủ tịch Hồ Chí Minh.", "Nhà nước xã hội chủ nghĩa Việt Nam"], ans: 0 },
+            { id: 152, q: "Tính chất hiện đại của chiến tranh nhân dân Việt Nam bảo vệ Tổ quốc là gì?", opts: ["Hiện đại về vũ khí, trang bị, tri thức và nghệ thuật quân sự.", "Hiện đại về vũ khí, trang bị, khoa học và nghệ thuật quân sự.", "Hiện đại về vũ khí, trang bị, kỹ thuật, tri thức và con người.", "Hiện đại về vũ khí, trang bị, con người và nghệ thuật quân sự."], ans: 0 },
+            { id: 153, q: "Mục đích của chiến tranh nhân dân Việt Nam là gì?", opts: ["Nâng cao khả năng sẵn sàng chiến đấu của lực lượng vũ trang.", "Mở rộng mối quan hệ với các nước trong khu vực và quốc tế.", "Bảo vệ vững chắc độc lập chủ quyền, thống nhất, toàn vẹn lãnh thổ.", "Cả 3 nội dung trên."], ans: 2 },
+            { id: 154, q: "Một trong những nội dung kết hợp phát triển KT-XH với tăng cường củng cố QP-AN và đối ngoại ở nước ta hiện nay là gì?", opts: ["Kết hợp trong xây dựng hậu phương với xây dựng thế trận quốc phòng, an ninh.", "Kết hợp trong xác định chiến lược phát triển kinh tế xã hội.", "Kết hợp trong phân vùng chiến lược với xây dựng các vùng kinh tế.", "Kết hợp trong xây dựng các vùng kinh tế với xây dựng thế trận quốc phòng, an ninh."], ans: 1 }
+        ];
+
+        const hp1_essay = [
+            {
+                id: 1, q: "Câu 1: Nêu tư tưởng của Hồ Chí Minh về chiến tranh? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Tư tưởng Hồ Chí Minh về chiến tranh:</b><br/>
+                - Trên cơ sở lập trường duy vật biện chứng, HCM đã sớm đánh giá đúng đắn bản chất, quy luật của chiến tranh, tác động của chiến tranh đến đời sống xã hội.<br/>
+                - Xác định tính chất xã hội của chiến tranh: chỉ ra tính chất chính trị-xã hội của chiến tranh xâm lược thuộc địa, chiến tranh ăn cướp của đế quốc, và tính chất chính nghĩa của chiến tranh giải phóng dân tộc.<br/>
+                - Khẳng định: Ngày nay chiến tranh giải phóng dân tộc của nhân dân ta là chiến tranh nhân dân dưới sự lãnh đạo của Đảng.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nâng cao lòng yêu nước, tự hào dân tộc, nhận thức đúng đắn giá trị độc lập, tự do.<br/>
+                - Học tập, rèn luyện chuyên môn, ngoại ngữ, CNTT để xây dựng đất nước.<br/>
+                - Tích cực học GDQP-AN, rèn luyện sức khỏe, kỷ luật.<br/>
+                - Có trách nhiệm trên không gian mạng: không lan truyền tin giả, chống phá Đảng/Nhà nước.<br/>
+                - Chấp hành pháp luật, tham gia hoạt động cộng đồng, sẵn sàng nghĩa vụ quân sự khi cần.`
+            },
+            {
+                id: 2, q: "Câu 2: Trình bày mục đích xây dựng nền quốc phòng toàn dân, an ninh nhân dân vững mạnh? Liên hệ trách nhiệm của bản thân?",
+                ans: `<b>* Mục đích xây dựng:</b><br/>
+                - Tạo sức mạnh tổng hợp của đất nước cả về chính trị, quân sự, an ninh, kinh tế, văn hoá... để giữ vững hoà bình, ổn định, đẩy lùi nguy cơ chiến tranh, đánh thắng xâm lược mọi hình thức.<br/>
+                - Tạo thế chủ động cho sự nghiệp xây dựng và bảo vệ Tổ quốc; bảo vệ vững chắc độc lập, chủ quyền, toàn vẹn lãnh thổ; bảo vệ Đảng, Nhà nước, nhân dân và chế độ XHCN.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nhận thức xây dựng QPTD, ANND là trách nhiệm chung của toàn xã hội.<br/>
+                - Nâng cao lòng yêu nước, ý thức trách nhiệm công dân.<br/>
+                - Trở thành nguồn nhân lực chất lượng cao để xây dựng đất nước.<br/>
+                - Tích cực học GDQP-AN, rèn luyện bản lĩnh chính trị, cảnh giác trên mạng xã hội.<br/>
+                - Chấp hành pháp luật, tham gia các hoạt động hướng về cộng đồng.`
+            },
+            {
+                id: 3, q: "Câu 3: Trình bày nội dung: Tổ chức lực lượng chiến tranh nhân dân? Liên hệ trách nhiệm của bản thân?",
+                ans: `<b>* Nội dung tổ chức lực lượng CTND:</b><br/>
+                - Lực lượng CTND là toàn dân đánh giặc, đánh giặc toàn diện lấy LLVT nhân dân gồm 3 thứ quân làm nòng cốt.<br/>
+                - Lực lượng toàn dân được tổ chức chặt chẽ thành lực lượng quần chúng rộng rãi và lực lượng quân sự.<br/>
+                - LLVT nhân dân được xây dựng vững mạnh toàn diện, coi trọng cả số lượng và chất lượng, lấy chất lượng làm chính, lấy xây dựng chính trị làm cơ sở.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Hiểu rõ vai trò của CTND trong sự nghiệp bảo vệ Tổ quốc.<br/>
+                - Học tập tốt, rèn luyện kỹ năng để tăng cường sức mạnh quốc phòng toàn dân.<br/>
+                - Học tập nghiêm túc môn GDQP-AN, rèn luyện sức khỏe, sẵn sàng bảo vệ Tổ quốc.<br/>
+                - Có trách nhiệm trên không gian mạng, không lan truyền tin giả, xuyên tạc.<br/>
+                - Tích cực tham gia Đoàn-Hội, xây dựng tinh thần đoàn kết cộng đồng.`
+            },
+            {
+                id: 4, q: "Câu 4: Nêu đặc điểm liên quan đến xây dựng lực lượng vũ trang nhân dân? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Đặc điểm:</b><br/>
+                - Cả nước đang thực hiện 2 nhiệm vụ chiến lược xây dựng và bảo vệ Tổ quốc XHCN, đế quốc và các thế lực thù địch chống phá quyết liệt.<br/>
+                - Xây dựng LLVT nhân dân trong điều kiện quốc tế đã thay đổi, có nhiều diễn biến phức tạp.<br/>
+                - Sự nghiệp đổi mới đạt nhiều thành tựu to lớn, đất nước bước sang thời kỳ đẩy mạnh CNH-HĐH và hội nhập quốc tế toàn diện.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Xây dựng LLVTND không chỉ là nhiệm vụ của quân đội mà là của toàn dân, trong đó có sinh viên.<br/>
+                - Rèn luyện bản lĩnh chính trị, nhận thức đúng đắn vai trò của LLVTND.<br/>
+                - Học tập chuyên môn để góp phần xây dựng nền quốc phòng hiện đại.<br/>
+                - Rèn luyện kỷ luật, chấp hành pháp luật, cảnh giác với tin giả, bảo vệ hình ảnh LLVTND trên mạng xã hội.<br/>
+                - Sẵn sàng tham gia nghĩa vụ quân sự, DQTV khi Tổ quốc gọi.`
+            },
+            {
+                id: 5, q: "Câu 5: Nêu nội dung kết hợp phát triển KTXH gắn với tăng cường củng cố QP-AN hiện nay và một số giải pháp chủ yếu?",
+                ans: `<b>* Nội dung kết hợp:</b><br/>
+                - Kết hợp trong xác định chiến lược phát triển KTXH.<br/>
+                - Kết hợp trong phát triển các vùng lãnh thổ.<br/>
+                - Kết hợp trong các ngành, các lĩnh vực kinh tế chủ yếu.<br/>
+                - Kết hợp trong thực hiện nhiệm vụ chiến lược bảo vệ Tổ quốc.<br/>
+                - Kết hợp trong hoạt động đối ngoại.<br/><br/>
+                <b>* Một số giải pháp:</b><br/>
+                - Nâng cao nhận thức toàn dân về nhiệm vụ kết hợp thông qua tuyên truyền, GDQP-AN.<br/>
+                - Hoàn thiện pháp luật, cơ chế, chính sách quản lý (KT đi đôi với QPAN).<br/>
+                - Kết hợp chặt chẽ quy hoạch KTXH với thế trận QPTD-ANND.<br/>
+                - Đầu tư KH-CN, kết cấu hạ tầng (giao thông, sân bay, cảng) phục vụ dân sinh và quốc phòng (lưỡng dụng).<br/>
+                - Phát triển kinh tế vùng sâu, vùng xa, biên giới, hải đảo.<br/>
+                - Mở rộng đối ngoại trên cơ sở độc lập tự chủ.`
+            },
+            {
+                id: 6, q: "Câu 6: Nêu ND nghệ thuật đánh giặc của ông cha ta? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Nội dung nghệ thuật đánh giặc:</b><br/>
+                - Về tư tưởng chỉ đạo tác chiến.<br/>
+                - Về mưu kế đánh giặc.<br/>
+                - Nghệ thuật chiến tranh nhân dân, thực hiện toàn dân đánh giặc.<br/>
+                - Nghệ thuật lấy nhỏ đánh lớn, lấy ít địch nhiều, lấy yếu chống mạnh.<br/>
+                - Nghệ thuật kết hợp đấu tranh giữa các mặt trận quân sự, chính trị, ngoại giao và binh vận.<br/>
+                - Về nghệ thuật tổ chức và thực hành các trận đánh lớn.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Tìm hiểu lịch sử để tự hào và hiểu rõ giá trị độc lập tự do.<br/>
+                - Trở thành nguồn nhân lực chất lượng cao xây dựng đất nước.<br/>
+                - Rèn đạo đức, kỷ luật, tham gia tình nguyện, phát huy truyền thống đoàn kết.<br/>
+                - Có trách nhiệm trên không gian mạng, không lan truyền xuyên tạc lịch sử.<br/>
+                - Tích cực học GDQP-AN, sẵn sàng cống bảo vệ Tổ quốc.`
+            },
+            {
+                id: 7, q: "Câu 7: Nêu quan điểm Đảng và NN về xây dựng và bảo vệ chủ quyền lãnh thổ, biên giới quốc gia? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Quan điểm:</b><br/>
+                - Xây dựng, bảo vệ chủ quyền lãnh thổ, biên giới quốc gia là nội dung quan trọng của sự nghiệp xây dựng & bảo vệ Tổ quốc.<br/>
+                - Chủ quyền lãnh thổ, biên giới quốc gia là thiêng liêng, bất khả xâm phạm của dân tộc VN.<br/>
+                - Xây dựng biên giới hoà bình, hữu nghị, ổn định; giải quyết tranh chấp qua đàm phán hoà bình, tôn trọng độc lập, chủ quyền.<br/>
+                - Là sự nghiệp của toàn dân, dưới sự lãnh đạo của Đảng, Nhà nước quản lý, LLVT là nòng cốt.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nâng cao ý thức công dân, hiểu rõ giá trị thiêng liêng của lãnh thổ, biên giới.<br/>
+                - Chủ động tìm hiểu luật, kiến thức biển đảo, biên giới, có bản lĩnh chính trị.<br/>
+                - Đấu tranh trên không gian mạng với tin giả, luận điệu xuyên tạc chủ quyền (như bản đồ sai lệch).<br/>
+                - Tham gia các chương trình hướng về biển đảo, biên giới.<br/>
+                - Học tập tốt GDQP-AN, sẵn sàng thực hiện NVQS.`
+            },
+            {
+                id: 8, q: "Câu 8: Trình bày vị trí, vai trò của lực lượng dân quân tự vệ? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Vị trí, vai trò:</b><br/>
+                - <i>Vị trí:</i> Là lực lượng chiến lược trong xây dựng QPTD và CTND, làm nòng cốt cho toàn dân đánh giặc.<br/>
+                - <i>Vai trò thời bình:</i> Bảo vệ Đảng, chính quyền, nhân dân. Tham gia phát triển KTXH, phòng chống thiên tai, tìm kiếm cứu nạn, phòng chống tệ nạn xã hội.<br/>
+                - <i>Vai trò thời chiến:</i> Làm nòng cốt cho toàn dân đánh giặc, tiêu hao, kìm chân địch, buộc địch sa lầy tại địa phương, tạo thế/lực cho bộ đội chủ lực, địa phương.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nhận thức rõ vai trò chiến lược của DQTV.<br/>
+                - Học tập, rèn luyện chuyên môn, kỹ năng, thể lực.<br/>
+                - Tham gia nghiêm túc môn GDQP-AN.<br/>
+                - Tham gia tình nguyện phòng chống thiên tai, hỗ trợ cộng đồng, giữ gìn an ninh trật tự khu dân cư.<br/>
+                - Sẵn sàng tham gia NVQS hoặc lực lượng DQTV khi đủ điều kiện.`
+            },
+            {
+                id: 9, q: "Câu 9: Nêu nội dung cơ bản của công tác xây dựng phong trào toàn dân bảo vệ an ninh Tổ quốc? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Nội dung cơ bản:</b><br/>
+                - Giáo dục, nâng cao cảnh giác cách mạng, phát huy truyền thống yêu nước của nhân dân tham gia phòng ngừa đấu tranh chống thế lực thù địch.<br/>
+                - Vận động toàn dân tích cực tham gia.<br/>
+                - Xây dựng và mở rộng liên kết phối hợp chặt chẽ với các ngành, đoàn thể, tổ chức xã hội tại địa phương.<br/>
+                - Tham gia xây dựng tổ chức Đảng, chính quyền, đoàn thể quần chúng tại cơ sở vững mạnh.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Chấp hành nghiêm pháp luật, nội quy, không tham gia tệ nạn xã hội.<br/>
+                - Chủ động phát hiện, tố giác tội phạm, các hành vi gây mất an ninh trong trường học và nơi cư trú.<br/>
+                - Trách nhiệm trên mạng: không chia sẻ tin giả, không lan truyền văn hóa phẩm độc hại.<br/>
+                - Tham gia các mô hình tự quản về an ninh trật tự, hoạt động Đoàn-Hội xây dựng trường học an toàn, văn minh.`
+            },
+            {
+                id: 10, q: "Câu 10: Nêu một số quan điểm của Đảng, Nhà nước trong công tác bảo vệ an ninh quốc gia, trật tự, an toàn xã hội? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Một số quan điểm:</b><br/>
+                - Phát huy sức mạnh tổng hợp của cả hệ thống chính trị đặt dưới sự lãnh đạo của Đảng, sự quản lý của Nhà nước, nhân dân làm chủ, công an là LL nòng cốt.<br/>
+                - Kết hợp chặt chẽ nhiệm vụ xây dựng với nhiệm vụ bảo vệ Tổ quốc.<br/>
+                - Bảo vệ an ninh quốc gia phải kết hợp chặt chẽ với giữ gìn trật tự, an toàn xã hội.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nâng cao ý thức chính trị, hiểu rõ trách nhiệm của mình trong bảo vệ ANQG.<br/>
+                - Tuân thủ pháp luật, nội quy nhà trường, tránh xa tệ nạn.<br/>
+                - Kiểm chứng thông tin trên internet, không tiếp tay cho luận điệu chống phá, xuyên tạc.<br/>
+                - Tích cực tham gia các phong trào thanh niên, tình nguyện, xây dựng môi trường học đường an toàn.<br/>
+                - Tích cực học GDQP-AN, rèn luyện đạo đức, bản lĩnh sẵn sàng bảo vệ Tổ quốc.`
+            }
+        ];
+
+        // ================= DỮ LIỆU HỌC PHẦN 2 =================
+        const hp2_mcq = [
+            { id: 1, q: "Mục đích của chiến lược 'Diễn biến hòa bình' chống phá chủ nghĩa xã hội?", opts: ["Lật đổ chế độ chính trị và nền kinh tế xã hội chủ nghĩa", "Lật đồ chế độ XHCN và xóa bỏ quan điểm của chủ nghĩa Mác - Lênin", "Lật đồ chế độ chính trị ở các nước tiến bộ, trước hết là các nước XHCN", "Lật đồ chế độ chính trị và nền văn hóa xã hội chủ nghĩa"], ans: 2 },
+            { id: 2, q: "Biện pháp tiến hành chống phá chủ nghĩa xã hội trong chiến lược 'DBHB'?", opts: ["Nuôi dưỡng các tổ chức phản động", "Phi quân sự", "Sử dụng vũ khí công nghệ cao", "Bạo loạn lật đổ"], ans: 1 },
+            { id: 3, q: "Lực lượng mà các thế lực thù địch sử dụng để chống phá chủ nghĩa xã hội trong chiến lược 'Diễn biến hòa bình'?", opts: ["Do chủ nghĩa đế quốc và các thế lực phản động tiến hành", "Do chủ nghĩa đế quốc và lực lượng phản động ở nước ngoài tiến hành", "Do lực lượng gián điệp cấu kết với bọn phản động ở trong nước tiến hành", "Cả 3 phương án trên"], ans: 3 },
+            { id: 4, q: "Giai đoạn manh nha hình thành chiến lược 'Diễn biến hòa bình'?", opts: ["1945 - 1975", "1945 - 1980", "1945 - 1985", "1945 - 1990"], ans: 0 },
+            { id: 5, q: "Âm mưu của chiến lược 'Diễn biến hòa bình' đối với cách mạng Việt Nam?", opts: ["Xóa bỏ chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh", "Xóa bỏ nền kinh tế thị trường định hướng xã hội chủ nghĩa", "Xóa bỏ nền văn hóa tiên tiến đậm đà bản sắc dân tộc", "Xóa bỏ vai trò lãnh đạo của Đảng, xóa bỏ chế độ xã hội chủ nghĩa ở Việt Nam"], ans: 3 },
+            { id: 6, q: "Có mấy thủ đoạn chiến lược 'Diễn biến hòa bình' chống phá cách mạng VN?", opts: ["4", "5", "6", "7"], ans: 2 },
+            { id: 7, q: "Mục đích chống phá trên lĩnh vực về kinh tế trong chiến lược DBHB?", opts: ["Kim hãm nền kinh tế theo định hướng xã hội chủ nghĩa ở Việt Nam", "Xóa bỏ nền kinh tế xã hội chủ nghĩa ở Việt Nam", "Làm mất vai trò chủ đạo của thành phần kinh tế Nhà nước.", "Dùng tiền đề mua chuộc đội ngũ cán bộ kinh tế ở Việt Nam"], ans: 2 },
+            { id: 8, q: "Thủ đoạn trên lĩnh vực đối ngoại trong chiến lược 'DBHB'?", opts: ["Tăng cường quan hệ hợp tác quốc tế để chuyển hóa Việt Nam", "Tăng cường đầu tư, viện trợ kinh tế để đặt ra các điều kiện", "Gây mất ổn định chính trị và trật tự an toàn xã hội", "Hạ thấp uy tín của nước ta trên trường quốc tế"], ans: 3 },
+            { id: 9, q: "Mục đích chống phá về tư tưởng, văn hóa trong chiến lược 'DBHB'?", opts: ["Kích động đòi tự do hóa mọi mặt của đời sống xã hội", "Kích động lối sống tư sản trong thanh niên", "Tuyên truyền xuyên tạc các giá trị của văn hóa Việt Nam", "Xuyên tạc giá trị văn hóa, tư tưởng giữa các vùng miền"], ans: 0 },
+            { id: 10, q: "Thủ đoạn trên lĩnh vực chính trị trong chiến lược 'DBHB'?", opts: ["Kích động đòi 'đa nguyên chính trị, đa đảng đối lập'", "Kích động dụ dỗ các phần tử bất mãn ra nước ngoài", "Kích động sự bất bình đẳng giữa các tầng lớp nhân dân", "Kích động đòi 'tự do, dân chủ, nhân quyền'"], ans: 0 },
+            { id: 11, q: "Mục đích của chủ nghĩa đế quốc và các thế lực thù địch trong bạo loạn lật đổ?", opts: ["Gây rối loạn về an ninh trật tự an toàn xã hội ở địa phương.", "Xóa bỏ vai trò lãnh đạo của Đảng, chế độ XHCN", "Lật đổ chính quyền ở địa phương hay trung ương", "Kích động phần tử quá khích, làm mất ổn định trật tự an toàn xã hội"], ans: 2 },
+            { id: 12, q: "Nguyên tắc xử lí trong phòng chống bạo loạn lật đổ?", opts: ["Tuyên truyền giáo dục, linh hoạt đúng đối tượng", "Nhanh gọn, kiên quyết, linh hoạt đúng đối tượng", "Sử dụng lực lượng vũ trang để...", "Nhanh chóng tiêu diệt tên cầm đầu"], ans: 1 },
+            { id: 13, q: "Đặc trưng chủ yếu của bạo loạn lật đổ?", opts: ["Là hoạt động phá hoại của các thế lực thù địch ở trong nước", "Là hoạt động chống phá bằng bạo lực của bọn phản động", "Là hành động chống phá bằng bạo lực có tổ chức", "Là hoạt động phi vũ trang của các lực lượng phản động"], ans: 1 },
+            { id: 14, q: "Yêu cầu trong xử lí phòng chống bạo loạn lật đổ của Đảng, Nhà nước ta?", opts: ["Nhanh gọn, kiên quyết, linh hoạt, đúng đối tượng", "Dự báo đúng thủ đoạn, quy mô, địa điểm và thời gian", "Phương thức đấu tranh phù hợp, không để lan rộng kéo dài", "Tuyên truyền vận động quần chúng nhân dân, xử lý đúng đối tượng"], ans: 0 },
+            { id: 15, q: "Mục tiêu của Đảng và Nhà nước ta trong phòng chống chiến lược 'Diễn biến hòa bình', bạo loạn lật đổ?", opts: ["Kịp thời tiến công ngay từ đầu xử lý nhanh chóng...", "Chủ động phát hiện âm mưu, thủ đoạn chống phá...", "Bảo vệ vững chắc độc lập chủ quyền, thống nhất toàn vẹn lãnh thổ", "Đẩy mạnh sự nghiệp công nghiệp hóa, hiện đại hóa đất nước"], ans: 2 },
+            { id: 16, q: "Nhiệm vụ của Đảng và Nhà nước ta trong phòng chống chiến lược 'Diễn biến hòa bình', bạo loạn lật đổ?", opts: ["Là nhiệm vụ quan trọng của toàn Đảng, toàn quân và toàn dân ta", "Là nhiệm vụ chiến lược của lực lượng vũ trang nhân dân", "Là nhiệm vụ thường xuyên trong các nhiệm vụ quốc phòng - an ninh", "Là nhiệm vụ cấp bách hàng đầu trong các nhiệm vụ quốc phòng - an ninh"], ans: 3 },
+            { id: 17, q: "Quan điểm chỉ đạo phòng chống chiến lược 'Diễn biến hòa bình', bạo loạn lật đổ của Đảng, Nhà nước?", opts: ["Phát huy sức mạnh tổng hợp của khối đại đoàn kết toàn dân tộc", "Sử dụng sức mạnh tổng hợp của mọi tổ chức chính trị xã hội", "Chủ động kiên quyết, khôn khéo xử lý tình huống khi có bạo loạn", "Xây dựng tiềm lực vững mạnh của đất nước tranh thủ sự ủng hộ của nhân dân"], ans: 0 },
+            { id: 18, q: "Đảng và Nhà nước ta để ra mấy giải pháp trong phòng chống chiến lược 'Diễn biến hòa bình', bạo loạn lật đổ?", opts: ["6", "7", "8", "9"], ans: 0 },
+            { id: 19, q: "Đâu là giải pháp trong phòng chống chiến lược 'Diễn biến hòa bình', bạo loạn lật đổ ở Việt Nam hiện nay?", opts: ["Chăm lo phát triển kinh tế, văn hóa - xã hội", "Xây dựng và phát triển nền văn hóa tiên tiến đậm đà bản sắc dân tộc", "Xây dựng cơ sở chính trị - xã hội vững mạnh về mọi mặt", "Xây dựng thế trận quốc phòng toàn dân và an ninh nhân dân"], ans: 3 },
+            { id: 20, q: "Các thế lực thù địch lợi dụng, chống phá trong chiến lược 'Diễn biến hòa bình' bạo loạn lật đổ đối với sinh viên nhằm mục đích gì?", opts: ["Làm suy thoái về đạo đức, lối sống và phai nhạt niềm tin lý tưởng xã hội chủ nghĩa", "Làm cho sinh viên mất mục tiêu, phai nhạt niềm tin lý tưởng cách mạng của Đảng", "Không ngừng học tập nâng cao trình độ, xây dựng, niềm tin lý tưởng xã hội chủ nghĩa", "Làm cho thế hệ tương lai của đất nước, suy thoái về đạo đức và phai nhạt niềm tin"], ans: 0 },
+            { id: 21, q: "Quan điểm của chủ nghĩa Mác - Lênin về giải quyết vấn đề dân tộc?", opts: ["Các dân tộc hoàn toàn bình đẳng không phân biệt lớn, nhỏ, trình độ phát triển", "Các dân tộc có quyền quan hệ hữu nghị hợp tác bình đẳng cùng có lợi", "Các dân tộc hoàn toàn bình đẳng có quyền phát triển mọi mặt của dân tộc", "Các dân tộc hoàn toàn bình đẳng là động lực thúc đẩy dân tộc phát triển"], ans: 2 },
+            { id: 22, q: "Vì sao vấn đề dân tộc còn tồn tại lâu dài?", opts: ["Do sự khác biệt về lợi ích, ngôn ngữ, văn hóa, tâm lý", "Do tàn dư của tư tưởng dân tộc lớn, dân tộc hẹp hòi", "Do thiếu sót, hạn chế của nhà nước cầm quyền", "Cả 3 đáp án trên"], ans: 3 },
+            { id: 23, q: "Nội dung nào sau đây là tư tưởng của chủ tịch Hồ Chí Minh về xây dựng mối quan hệ mới, tốt đẹp giữa các dân tộc?", opts: ["Bình đẳng, đoàn kết tương trợ giúp đỡ nhau...", "Bình đẳng, đoàn kết và giúp đỡ nhau xây dựng cuộc sống ấm no...", "Bình đẳng, đoàn kết, tôn trọng và giúp đỡ nhau cùng phát triển đi lên con đường ấm no, hạnh phúc", "Bình đẳng, đoàn kết, giúp đỡ nhau cùng phát triển có cuộc sống ấm no..."], ans: 2 },
+            { id: 24, q: "Đặc điểm các dân tộc ở nước ta hiện nay?", opts: ["Mỗi dân tộc ở Việt Nam đều có nền văn hóa riêng góp phần làm lên sự đa dạng...", "Mỗi dân tộc ở Việt Nam đều có sắc thái văn hóa riêng góp phần làm lên sự đa dạng, phong phú và thống nhất của văn hóa Việt Nam", "Mỗi dân tộc ở Việt Nam đều có quan điểm sống riêng...", "Mỗi dân tộc ở Việt Nam đều có tinh thần đoàn kết riêng..."], ans: 1 },
+            { id: 25, q: "Quan điểm, chính sách dân tộc của Đảng và nhà nước ta hiện nay?", opts: ["Khắc phục sự cách biệt về trình độ phát triển kinh tế- xã hội...", "Chăm lo đời sống vật chất và tinh thần...", "Nâng cao đời sống vật chất và tinh thần, đề cao ý thức độc lập...", "Phát triển kinh tế, xóa đói giảm nghèo, nâng cao trình độ dân trí, giữ gìn và phát huy bản sắc văn hóa vật chất, văn hóa tinh thần giữa các dân tộc"], ans: 3 },
+            { id: 26, q: "Tôn giáo là một hình thái ý thức xã hội, phản ánh hiện thực khách quan theo?", opts: ["Trào lưu của xã hội phù hợp với tư tưởng...", "Quy luật phát triển của đời sống xã hội...", "Theo quan niệm hoang đường ảo tưởng, phù hợp với tâm lý và hành vi của con người.", "Theo chuẩn mực đạo đức, truyền thống..."], ans: 2 },
+            { id: 27, q: "Tôn giáo có nguồn gốc từ đâu?", opts: ["Nguồn gốc chính trị - xã hội", "Nguồn gốc kinh tế - xã hội", "Nguồn gốc văn hóa - xã hội", "Nguồn gốc tư tưởng - xã hội"], ans: 1 },
+            { id: 28, q: "Tại sao tôn giáo lại có tính quần chúng?", opts: ["Vì quần chúng cảm thấy yếu đuối, lệ thuộc và bất lực trước tự nhiên", "Vì tôn giáo quyết định đến đời sống tinh thần...", "Tôn giáo phản ánh khát vọng của quần chúng bị áp bức về một xã hội tự do (dù là hư ảo)", "Tôn giáo phản ánh hiện thực khách quan phù hợp với tâm lý..."], ans: 2 },
+            { id: 29, q: "Quan điểm của chủ nghĩa Mác - Lênin về giải quyết vấn đề tôn giáo?", opts: ["Thực hiện bình đẳng, đoàn kết và bảo đảm quyền tự do tín ngưỡng...", "Thực hiện chính sách hòa hợp tôn trọng...", "Thực hiện tôn trọng và bảo đảm quyền tự do tín ngưỡng và không tín ngưỡng của công dân, kiên quyết bài trừ mê tín dị đoan.", "Thực hiện nhất quán chính sách tự do theo tôn giáo..."], ans: 2 },
+            { id: 30, q: "Quan điểm, chính sách tôn giáo của Đảng và nhà nước ta hiện nay?", opts: ["Thực hiện tôn trọng và bảo đảm quyền tự do tín ngưỡng...", "Thực hiện nhất quán chính sách tôn trọng và bảo đảm quyền tự do tín ngưỡng theo hoặc không theo của công dân.", "Thực hiện chính sách bảo đảm quyền tự do tín ngưỡng...", "Thực hiện nhất quán chính sách tôn trọng và bảo đảm quyền tự do tín ngưỡng của công dân"], ans: 1 },
+            { id: 31, q: "Âm mưu của các thế lực thù địch lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam?", opts: ["Kích động các dân tộc thiểu số chống lại chính sách...", "Kích động các chức sắc tín đồ tôn giáo chống lại chính sách...", "Kích động các dân tộc thiểu số, tín đồ chức sắc tôn giáo chống lại chính sách dân tộc, tôn giáo của Đảng và Nhà nước ta", "Kích động quần chúng nhân dân biểu tình..."], ans: 2 },
+            { id: 32, q: "Thủ đoạn của các thế lực thù địch lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng nước ta?", opts: ["Chúng lợi dụng vấn đề dân tộc, tôn giáo để kích động tư tưởng dân tộc hẹp hòi, dân tộc cực đoan, ly khai", "Chúng lợi dụng vấn đề dân tộc, tôn giáo để đấu tranh đòi phát triển...", "Chúng lợi dụng vấn đề dân tộc, tôn giáo để mua chuộc...", "Chúng lợi dụng vấn đề dân tộc, tôn giáo để mua chuộc đội ngũ cán bộ..."], ans: 0 },
+            { id: 33, q: "Giải pháp đấu tranh phòng, chống địch lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam?", opts: ["Tăng cường củng cố nền tảng khối liên minh công - nông...", "Tăng cường mối quan hệ bình đẳng, đoàn kết...", "Tăng cường xây dựng mối quan hệ tốt đẹp...", "Tăng cường xây dựng củng cố khối đại đoàn kết toàn dân tộc, giữ vững ổn định chính trị - xã hội"], ans: 3 },
+            { id: 34, q: "Mê tín dị đoan là?", opts: ["Là một hình thái ý thức xã hội, phản ánh hiện thực...", "Là những hiện tượng cuồng vọng của con người đến mức mê muội", "Là những yếu tố suy diễn, tưởng tượng...", "Là một hình thái ý thức xã hội, phù hợp với tâm lý..."], ans: 1 },
+            { id: 35, q: "Khái niệm pháp luật về bảo vệ môi trường?", opts: ["Là hệ thống các văn bản pháp luật quy định những quy tắc xử sự do Nhà nước ban hành.", "Là hệ thống quy chuẩn, tiêu chuẩn kỹ thuật môi trường...", "Là những quy tắc xử sự mà con người phải thực hiện...", "Là quy định về nhiệm vụ, quyền hạn của các cơ quan..."], ans: 0 },
+            { id: 36, q: "Vai trò của pháp luật trong bảo vệ môi trường được thể hiện qua khía cạnh?", opts: ["Quy định các hành vi nghiêm cấm...", "Giải quyết các tranh chấp...", "Quy định các chế tài xử lý...", "Hạn chế các tác động xấu đến môi trường; ứng phó, cải thiện, khắc phục ô nhiễm."], ans: 3 },
+            { id: 37, q: "Vai trò của pháp luật trong bảo vệ môi trường gồm mấy khía cạnh?", opts: ["3", "4", "5", "6"], ans: 2 },
+            { id: 38, q: "Đối tượng tác động của các tội phạm về môi trường chủ yếu là các thành phần?", opts: ["Thành phần môi trường như đất, nước, không khí.", "Hệ sinh thái, đa dạng sinh học, khu bảo tồn thiên nhiên.", "Các loài động vật, thực vật sống trong môi trường tự nhiên", "Cả 3 phương án trên."], ans: 3 },
+            { id: 39, q: "Tội nào thuộc nhóm các hành vi hủy hoại tài nguyên, môi trường?", opts: ["Tội chôn, lấp, đổ, thải, xả thải", "Tội hủy hoại nguồn lợi thủy sản", "Tội làm ô nhiễm không khí", "Tội làm ô nhiễm môi trường đất..."], ans: 1 },
+            { id: 40, q: "Mặt khách quan của tội phạm về môi trường được thể hiện dưới nhóm hành vi?", opts: ["Nhóm hành vi chôn, lấp, độ thải", "Nhóm hành vi xây dựng công trình trái phép", "Nhóm hành vi làm lây lan dịch bệnh nguy hiểm", "Cả 3 phương án trên"], ans: 3 },
+            { id: 41, q: "Hành vi vi phạm về đa dạng sinh học bao gồm?", opts: ["Bảo tồn và phát triển bền vững hệ sinh thái tự nhiên", "Bảo tồn và phát triển bền vững các loài sinh vật", "Bảo tồn và khai thác bền vững tài nguyên rừng", "Bảo tồn và khai thác hợp lý tài nguyên thiên nhiên"], ans: 1 },
+            { id: 42, q: "Nguyên nhân, điều kiện khách quan của vi phạm pháp luật về môi trường?", opts: ["Những tồn tại, thiếu sót thuộc về lực lượng trực tiếp...", "Nhận thức của một số bộ phận các cơ quan nhà nước...", "Hệ thống văn bản pháp luật về bảo vệ môi trường còn thiếu và chưa đồng bộ.", "Công tác phối hợp giữa các lực lượng..."], ans: 2 },
+            { id: 43, q: "Nguyên nhân, điều kiện chủ quan của vi phạm pháp luật về môi trường?", opts: ["Áp lực tăng trưởng kinh tế, các cơ quan ở địa phương chỉ quan tâm lợi ích trước mắt", "Công tác quản lý nhà nước về môi trường chồng chéo...", "Các doanh nghiệp nước ngoài lợi dụng sơ hở...", "Các cơ quan chức năng chưa phát huy hết vai trò..."], ans: 0 },
+            { id: 44, q: "Có mấy nội dung phòng, chống vi phạm pháp luật về bảo vệ môi trường?", opts: ["3", "4", "5", "6"], ans: 2 },
+            { id: 45, q: "Đâu là biện pháp phòng, chống chung vi phạm pháp luật về bảo vệ môi trường?", opts: ["Biện pháp chính trị.", "Biện pháp kinh tế", "Biện pháp văn hóa", "Biện pháp xã hội"], ans: 1 },
+            { id: 46, q: "Trách nhiệm hộ gia đình và công dân tham gia phòng chống vi phạm về BVMT?", opts: ["Chủ động phát hiện, tố giác các hành vi vi phạm pháp luật về bảo vệ môi trường", "Tham gia thực hiện công tác phòng ngừa...", "Xây dựng các phong trào bảo vệ môi trường...", "Xây dựng ý thức trách nhiệm..."], ans: 0 },
+            { id: 47, q: "Nhiệm vụ của Bộ Y tế tham gia phòng, chống vi phạm pháp luật về BVMT?", opts: ["Nghiên cứu, rà soát, sửa đổi...", "Chỉ đạo, hướng dẫn, kiểm tra việc thực hiện xử lý chất thải rắn...", "Trực tiếp chỉ đạo, hướng dẫn, kiểm tra, ban hành quy chế quản lý chất thải y tế", "Trực tiếp chỉ đạo, kiểm tra xử lý..."], ans: 2 },
+            { id: 48, q: "Quan hệ phối hợp giữa các chủ thể trong phòng, chống vi phạm pháp luật về bảo vệ môi trường có mấy nội dung cơ bản?", opts: ["8", "9", "10", "11"], ans: 2 },
+            { id: 49, q: "Trách nhiệm của sinh viên phòng, chống vi phạm pháp luật về bảo vệ môi trường?", opts: ["Xây dựng văn hóa ứng xử, ý thức thức trách nhiệm với môi trường", "Xây dựng các phong trào...", "Tổ chức các buổi tuyên truyền...", "Thành lập các câu lạc bộ..."], ans: 0 },
+            { id: 50, q: "Vai trò pháp luật về bảo đảm trật tự, an toàn giao thông?", opts: ["Là một bộ phận của hệ thống pháp luật hành chính...", "Là ý chí của Nhà nước để chỉ đạo và tổ chức thực hiện bảo đảm TTATGT.", "Là ý chí của Đảng và nhân dân...", "Là cơ sở quan trọng để lực lượng Công an thực hiện..."], ans: 1 },
+            { id: 51, q: "Nội dung cơ bản của pháp luật về bảo đảm trật tự, an toàn giao thông gồm?", opts: ["Các văn bản quy phạm pháp luật do Quốc hội ban hành.", "Các văn bản quy phạm pháp luật do các cơ quan hành chính ban hành.", "Các văn bản quy phạm pháp luật của các bộ, ngành ban hành.", "Cả 3 phương án trên."], ans: 3 },
+            { id: 52, q: "Vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông có mấy dạng?", opts: ["2", "3", "4", "5"], ans: 2 },
+            { id: 53, q: "Vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông gồm các dạng?", opts: ["Vi phạm hành chính và vi phạm kinh tế", "Vi phạm hành chính và vi phạm hình sự (và dân sự, kỷ luật)", "Vi phạm hình sự và vi phạm kinh tế", "Vi phạm hình sự và vi phạm văn hóa"], ans: 1 },
+            { id: 54, q: "Nội dung dấu hiệu cơ bản của vi phạm hành chính xảy ra trong bảo đảm trật tự, ATGT?", opts: ["Tính nguy hiểm cho cá nhân", "Tính côn đồ cho xã hội", "Tính trái pháp luật", "Tính tiêu cực"], ans: 2 },
+            { id: 55, q: "Nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, ATGT?", opts: ["Quản lý nhà nước về hoạt động giao thông còn nhiều yếu kém...", "Sự không tương thích giữa các yếu tố cơ bản...", "Tác động tiêu cực của các yếu tố thiên nhiên, môi trường", "Cả 3 phương án trên."], ans: 3 },
+            { id: 56, q: "Chủ thể và mối quan hệ phối hợp trong thực hiện phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", opts: ["Các cơ quan quản lý về chính trị xã hội", "Các tổ chức văn hóa xã hội, tư tưởng", "Các tổ chức xã hội và tổ chức quần chúng tự quản (và các cơ quan NN khác)", "Các cơ quan quản lý nhà nước về kinh tế..."], ans: 2 },
+            { id: 57, q: "Có mấy nội dung biện pháp phòng, chống vi phạm pháp luật về bảo đảm trật tự an toàn giao thông?", opts: ["6", "7", "8", "9"], ans: 1 },
+            { id: 58, q: "Nguyên nhân nào gây tai nạn giao thông cao nhất (theo Uỷ ban ATGT Quốc gia)?", opts: ["Vi phạm tín hiệu giao thông", "Đi sai làn (25%)", "Phóng nhanh, vượt ẩu", "Sử dụng rượu bia"], ans: 1 },
+            { id: 59, q: "Độ tuổi nào khi giao thông có tỉ lệ tai nạn cao nhất (theo Uỷ ban ATGT Quốc gia)?", opts: ["Từ 27 – 55 tuổi", "Dưới 18 tuổi", "Từ 18-27 tuổi", "Từ 55 tuổi trở lên"], ans: 2 },
+            { id: 60, q: "Danh dự nhân phẩm của con người là gì?", opts: ["Là những giá trị về vật chất và tinh thần...", "Là sự tôn trọng và yêu mến của những người xung quanh...", "Là sự coi trọng của dư luận xã hội, dựa trên giá trị tinh thần, đạo đức tốt đẹp của một con người cụ thể và được pháp luật bảo vệ", "Là phẩm giá, giá trị, sự tôn trọng, tình cảm..."], ans: 2 },
+            { id: 61, q: "Hành vi xâm phạm danh dự, nhân phẩm của con người là gì?", opts: ["Làm cho người đó bị tổn hại đến đời sống vật chất...", "Là làm cho người đó bị xúc phạm đến giá trị tinh thần, đạo đức tốt đẹp được pháp luật bảo vệ", "Là làm cho người đó bị xúc phạm đối với những người xung quanh...", "Là làm cho người đó bị xúc phạm, tổn thương về tinh thần..."], ans: 1 },
+            { id: 62, q: "Có mấy dấu hiệu pháp lý của các tội xâm phạm danh dự, nhân phẩm?", opts: ["3", "4", "5", "6"], ans: 1 },
+            { id: 63, q: "Mặt khách quan các tội xâm phạm danh dự, nhân phẩm được thể hiện như thế nào?", opts: ["Những hành vi nguy hiểm cho xã hội.", "Những hành vi gây nguy hiểm cho con người.", "Được thể hiện bằng lời nói, cử chỉ, hành vi", "Gây tổn hại về tinh thần cho người khác"], ans: 2 },
+            { id: 64, q: "Chủ thể của các tội xâm phạm danh dự, nhân phẩm của con người?", opts: ["Là người có năng lực trách nhiệm hình sự và pháp nhân thương mại thực hiện", "Là những thiệt hại về thể chất...", "Là những hành vi thể hiện bằng lời nói...", "Là những hành vi gây nguy hiểm..."], ans: 0 },
+            { id: 65, q: "Phần lớn các tội xâm phạm danh dự, nhân phẩm của con người thực hiện với lỗi gì?", opts: ["Vô ý vì cẩu thả", "Vô ý gián tiếp.", "Cố ý vì quá tự tin", "Cố ý trực tiếp."], ans: 3 },
+            { id: 66, q: "Có mấy loại tội phạm xâm phạm danh dự, nhân phẩm của con người?", opts: ["5", "6", "4", "3"], ans: 0 },
+            { id: 67, q: "Đâu là tội xâm phạm đến danh dự, nhân phẩm của con người?", opts: ["Tội truyền nhiễm bệnh tật", "Tội bắt cóc người khác.", "Tội làm nhục người khác, Tội vu khống...", "Tội chống đối cơ quan pháp luật"], ans: 2 },
+            { id: 68, q: "Có mấy nguyên nhân, điều kiện của tội phạm xâm phạm danh dự, nhân phẩm?", opts: ["7", "8", "10", "9"], ans: 0 },
+            { id: 69, q: "Nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm?", opts: ["Thiếu sót, lỏng lẻo trong công tác quản lý...", "Sự tác động trực tiếp, toàn diện của những hiện tượng xã hội tiêu cực (do chế độ cũ để lại).", "Công tác đấu tranh phòng chống...", "Sự thâm nhập ảnh hướng của tội phạm..."], ans: 1 },
+            { id: 70, q: "Phòng, chống tội phạm danh dự, nhân phẩm được tiến hành theo mấy hướng?", opts: ["2", "3", "4", "5"], ans: 0 },
+            { id: 71, q: "Mục đích của công tác phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm?", opts: ["Nhằm phát hiện và đấu tranh có hiệu quả các hiện tượng vi phạm tiêu cực", "Bảo vệ tài sản của xã hội...", "Khắc phục, thủ tiêu các nguyên nhân, điều kiện của tình trạng phạm tội", "Nhằm giữ vững an ninh quốc gia..."], ans: 2 },
+            { id: 72, q: "Cơ quan bảo vệ pháp luật trong công tác phòng chống tội phạm danh dự, nhân phẩm?", opts: ["Công an, quân đội, Viện kiểm soát", "Viện kiểm soát, công an, Nhà nước", "Quân đội, Tòa án, Viện kiểm sát", "Công an, Viện kiểm sát, Tòa án"], ans: 3 },
+            { id: 73, q: "Nguyên tắc tổ chức hoạt động phòng chống tội phạm danh dự, nhân phẩm?", opts: ["Nguyên tắc pháp nhân", "Nguyên tắc tiến bộ và phát triển", "Nguyên tắc khoa học và tiến bộ (Nguyên tắc tuân thủ pháp luật...)", "Nguyên tắc khoa học và kỹ thuật"], ans: 2 },
+            { id: 74, q: "Nội dung hoạt động phòng chống tội phạm xâm phạm danh dự, nhân phẩm?", opts: ["Tiến hành các hoạt động trấn áp...", "Tiến hành các hoạt động phát hiện, điều tra, xử lý tội phạm", "Đẩy mạnh các hoạt động của các cơ quan...", "Xử lý nghiêm minh để răn đe..."], ans: 1 },
+            { id: 75, q: "Trách nhiệm của sinh viên trong phòng chống tội phạm danh dự, nhân phẩm?", opts: ["Xây dựng nhà trường trong sạch, lành mạnh", "Tổ chức tham gia các cuộc thi...", "Trực tiếp tham gia các hoạt động...", "Thực hiện đầy đủ chương trình..."], ans: 0 },
+            { id: 76, q: "Mục đích của bảo vệ an toàn thông tin (Luật An toàn thông tin mạng năm 2015)?", opts: ["Tính nguyên vẹn của thông tin, tính bảo mật thông tin và tính khả dụng của thông tin", "Tính bí mật của thông tin...", "Tính chính xác của thông tin...", "Tính khả thi của thông tin..."], ans: 0 },
+            { id: 77, q: "An ninh mạng là gì?", opts: ["Là tránh bị truy nhập, sử dụng...", "Bao gồm an toàn phần cứng và phần mềm...", "Là sự bảo đảm hoạt động trên không gian mạng không gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp..."], ans: 2 },
+            { id: 78, q: "Tội phạm công nghệ cao (theo khoản 1 Điều 3 Nghị định số 25/2014/NĐ-CP)?", opts: ["Là hành vi nguy hiểm cho xã hội được quy định trong Bộ luật Hình sự có sử dụng công nghệ cao", "Là hành vi nguy hiểm cho xã hội...", "Là hành vi nguy hiểm cho xã hội được quy định trong BLHS có sử dụng tri thức, kỹ năng...", "Được quy định trong BLHS..."], ans: 2 },
+            { id: 79, q: "Tin giả là gì?", opts: ["Sử dụng công nghệ cao để tạo ra", "Những thông tin sai sự thật", "Những thông tin nhằm mục đích chính trị", "Những thông tin nhằm mục đích kinh tế"], ans: 1 },
+            { id: 80, q: "Nghị định 15 quy định phạt tiền đối với hành vi lợi dụng MXH cung cấp chia sẻ thông tin giả mạo...?", opts: ["10 - 20 triệu đồng", "5 - 10 triệu đồng", "15 - 20 triệu đồng", "20 - 30 triệu đồng"], ans: 1 }, 
+            { id: 81, q: "Các hành vi nào sau đây bị nghiêm cấm theo Điều 8 Luật An ninh mạng?", opts: ["Chống lại hoặc cản trở hoạt động của lực lượng bảo vệ...", "Thông tin trên không gian mạng có nội dung kích động gây bạo loạn...", "Xuyên tạc lịch sử, phủ nhận thành tựu cách mạng, phá hoại khối đại đoàn kết toàn dân...", "Tất cả các hành vi trên (bao gồm cả A, B, C)"], ans: 3 },
+            { id: 82, q: "Các hành vi vi phạm quy định (Khoản 1, Điều 16. Luật An ninh mạng), thông tin có nội dung tuyên truyền chống Nhà nước?", opts: ["Tội xâm nhập trái phép...", "Xâm phạm trái phép tần số...", "Kêu gọi, vận động, xúi dục, đe dọa...", "Chiến tranh tâm lý, kích động chiến tranh xâm lược, chia rẽ, gây thù hận giữa các dân tộc tôn giáo..."], ans: 3 },
+            { id: 83, q: "Chiếm đoạt tài khoản mạng xã hội nhằm mục đích?", opts: ["hack nick facebook vì những thù hằn cá nhân", "Hack nick facebook vi thể hiện trình độ", "Các Hack dò tìm lỗ hổng...", "Lừa đảo chiếm đoạt tài sản, phát tán thông tin sai lệch..."], ans: 3 },
+            { id: 84, q: "Thủ đoạn chiếm quyền giám sát Camera?", opts: ["Hacker tìm cách xâm nhập vào Camera hệ thống để xem hình ảnh, video (thông qua lỗ hổng bảo mật/mật khẩu yếu)", "Hacker dùng phần mềm gián điệp...", "Hacker sử dụng phần mềm chuyên dò pass...", "Hacker sẽ tìm cách xâm nhập vào chiếm quyền..."], ans: 0 },
+            { id: 85, q: "Chương XXI mục 2: Tội phạm trong lĩnh vực CNTT, mạng viễn thông (Bộ Luật hình sự 2015) có bao nhiêu điều?", opts: ["8", "9", "10", "11"], ans: 1 },
+            { id: 86, q: "Luật An toàn thông tin gồm mấy chương và bao nhiêu Điều?", opts: ["6 Chương và 40 Điều", "8 Chương và 40 Điều", "8 Chương và 54 Điều", "10 Chương và 64 Điều"], ans: 2 },
+            { id: 87, q: "Luật An ninh mạng có hiệu lực thi hành từ ngày nào?", opts: ["Ngày 01/01/2019", "Ngày 01/07/2019", "Ngày 01/07/2020", "Ngày 01/01/2021"], ans: 0 },
+            { id: 88, q: "Có mấy biện pháp phòng chống vi phạm pháp luật trên không gian mạng?", opts: ["3", "4", "5", "6"], ans: 2 },
+            { id: 89, q: "Đâu là biện pháp phòng, chống vi phạm pháp luật trên không gian mạng?", opts: ["Nâng cao ý thức phòng tránh, các thủ đoạn tấn công trên không gian mạng", "Phát huy vai trò, trách nhiệm...", "Tuyên truyền sâu rộng về những hành vi bị cấm...", "Tuyên truyền, phổ biến, giáo dục các quy định của pháp luật..."], ans: 0 },
+            { id: 90, q: "Các hoạt động thường thấy ở Dark web?", opts: ["Khủng bố", "Khiêu dâm", "Lừa đảo", "Cả 3 phương án"], ans: 3 },
+            { id: 91, q: "Vấn đề nào thuộc phạm trù An ninh phi truyền thống?", opts: ["Biến đổi khí hậu", "Dịch bệnh", "An ninh mạng", "Cả 3 đáp án trên"], ans: 3 },
+            { id: 92, q: "Vấn đề nào KHÔNG thuộc phạm trù An ninh phi truyền thống?", opts: ["Chiến tranh xâm lược", "Khủng bố", "Diễn biến hòa bình, bạo loạn lật đổ", "Bao vây, cấm vận về kinh tế"], ans: 0 },
+            { id: 93, q: "An ninh phi truyền thống gồm mấy đặc trưng?", opts: ["4", "5", "6", "7"], ans: 1 },
+            { id: 94, q: "Đâu là đặc trưng của An ninh phi truyền thống?", opts: ["Các mối đe dọa an ninh phi truyền thống mang tính toàn cầu, không giới hạn không gian và thời gian.", "Các mối đe dọa mang tính quốc gia...", "An ninh phi truyền thống là bảo vệ đất nước...", "An ninh phi truyền thống gắn liền với lợi ích chính trị..."], ans: 0 },
+            { id: 95, q: "Tác động của chủ nghĩa khủng bố đối với nhân loại?", opts: ["Gây thiệt hại về người", "Gây ảnh hưởng đến an ninh thế giới", "Gây thiệt hại về tài sản", "Cả 3 đáp án trên"], ans: 3 },
+            { id: 96, q: "Tác động của tội phạm xuyên quốc gia?", opts: ["Đe dọa chủ quyền lãnh thổ của các quốc gia...", "Đe dọa thể chế chính trị...", "Đe dọa trật tự an toàn xã hội...", "Đe dọa quốc phòng, an ninh của các quốc gia và cả cộng đồng quốc tế."], ans: 3 },
+            { id: 97, q: "Ở Việt Nam an ninh phi truyền thống ảnh hưởng đến lĩnh vực nào?", opts: ["Ảnh hưởng đến quốc phòng, an ninh", "Ảnh hưởng đến môi trường", "Ảnh hưởng đến văn hóa xã hội", "Cả 3 đáp án trên"], ans: 3 },
+            { id: 98, q: "Quan điểm, chính sách của Đảng và Nhà nước ta về tăng cường ứng phó với các đe dọa an ninh phi truyền thống?", opts: ["An ninh truyền thống và an ninh phi truyền thống là hai khái niệm độc lập nhưng có nội hàm đan xen...", "Ứng phó với các mối đe dọa an ninh phi truyền thống là một trong những mục tiêu, nhiệm vụ trọng yếu...", "Phát huy sức mạnh tổng hợp trong nước kết hợp với sức mạnh quốc tế...", "Tất cả các đáp án trên"], ans: 3 },
+            { id: 99, q: "Giải pháp nhằm ứng phó với mối đe dọa an ninh phi truyền thống ở Việt Nam?", opts: ["Tăng cường sự lãnh đạo của Đảng, quản lý Nhà nước", "Nâng cao nhận thức về các mối đe dọa an ninh phi truyền thống", "Chủ động, tích cực phòng ngừa, ứng phó...", "Tất cả các giải pháp trên (bao gồm cả hợp tác quốc tế, phát huy sức mạnh TH)"], ans: 3 },
+            { id: 100, q: "Đâu là giải pháp nhằm ứng phó với các mối đe dọa AN phi truyền thống ở VN hiện nay?", opts: ["Tăng cường sự lãnh đạo của Đảng, quản lý Nhà nước", "Nâng cao nhận thức về các mối đe dọa", "Chủ động, tích cực phòng ngừa, phát huy sức mạnh tổng hợp", "Tất cả các giải pháp trên"], ans: 3 }
+        ];
+
+        const hp2_essay = [
+            {
+                id: 1, q: "Câu 1: Trình bày Quan điểm chỉ đạo trong phòng chống chiến lược 'Diễn biến hòa bình' BLLĐ của Đảng, NN? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Quan điểm chỉ đạo:</b><br/>
+                - Là cuộc đấu tranh giai cấp, dân tộc gay go, quyết liệt, lâu dài và phức tạp trên mọi lĩnh vực.<br/>
+                - Chống 'DBHB' là cấp bách hàng đầu trong các nhiệm vụ quốc phòng - an ninh hiện nay để bảo vệ vững chắc XHCN.<br/>
+                - Phát huy sức mạnh tổng hợp của khối đại đoàn kết toàn dân, của cả hệ thống chính trị, dưới sự lãnh đạo của Đảng.<br/><br/>
+                <b>* Trách nhiệm của sinh viên:</b><br/>
+                - Tích cực học tập chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh.<br/>
+                - Nâng cao cảnh giác trước âm mưu của thế lực thù địch.<br/>
+                - Sử dụng mạng xã hội văn minh, không tiếp tay cho thông tin xuyên tạc.<br/>
+                - Chủ động đấu tranh phản bác các quan điểm sai trái.<br/>
+                - Chấp hành pháp luật, nội quy nhà trường, rèn đạo đức lối sống lành mạnh.`
+            },
+            {
+                id: 2, q: "Câu 2: Trình bày Phương châm tiến hành trong phòng chống chiến lược 'Diễn biến hòa bình' BLLĐ của Đảng, NN? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Phương châm tiến hành:</b><br/>
+                - Kết hợp chặt chẽ giữa giữ vững bên trong với chủ động ngăn chặn, phòng ngừa và chủ động tiến công làm thất bại mọi âm mưu.<br/>
+                - Chủ động, kiên quyết, khôn khéo xử lí tình huống và giải quyết hậu quả khi có bạo loạn xảy ra, không để phát triển thành bạo loạn.<br/>
+                - Xây dựng tiềm lực vững mạnh của đất nước, tranh thủ sự ủng hộ của nhân dân trong nước và quốc tế.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Nâng cao nhận thức chính trị, có lập trường vững vàng.<br/>
+                - Sử dụng internet đúng đắn, phản bác các quan điểm sai trái thù địch.<br/>
+                - Tích cực tham gia các hoạt động bảo vệ an ninh Tổ quốc, GDQP-AN.<br/>
+                - Học tập tốt, rèn luyện kỹ năng đóng góp cho đất nước.`
+            },
+            {
+                id: 3, q: "Câu 3: Trình bày tính chất của tôn giáo? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Tính chất của tôn giáo:</b><br/>
+                - <i>Tính lịch sử:</i> Tôn giáo ra đời, tồn tại và biến đổi phụ thuộc vào tồn tại xã hội, sẽ mất đi khi con người làm chủ hoàn toàn tự nhiên, xã hội và tư duy.<br/>
+                - <i>Tính quần chúng:</i> Phản ánh khát vọng của quần chúng bị áp bức về một xã hội tự do. Trở thành nhu cầu tinh thần, đức tin của một bộ phận dân cư.<br/>
+                - <i>Tính chính trị:</i> Xuất hiện khi xã hội phân chia giai cấp. Giai cấp thống trị lợi dụng tôn giáo làm công cụ áp bức bóc lột.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Tôn trọng quyền tự do tín ngưỡng của mọi người, không kỳ thị.<br/>
+                - Chấp hành nghiêm chính sách, pháp luật về tôn giáo.<br/>
+                - Tránh xa các hoạt động mê tín dị đoan.<br/>
+                - Cảnh giác trước âm mưu lợi dụng tôn giáo để chia rẽ dân tộc.<br/>
+                - Đoàn kết bạn bè dù khác tôn giáo.`
+            },
+            {
+                id: 4, q: "Câu 4: Nêu đặc điểm các dân tộc Việt Nam? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Đặc điểm các dân tộc VN:</b><br/>
+                1. Có truyền thống đoàn kết gắn bó xây dựng quốc gia dân tộc thống nhất.<br/>
+                2. Các dân tộc thiểu số cư trú phân tán và xen kẽ trên địa bàn rộng lớn (miền núi, biên giới).<br/>
+                3. Quy mô dân số và trình độ phát triển không đều.<br/>
+                4. Mỗi dân tộc đều có sắc thái văn hoá riêng, làm nên sự đa dạng, thống nhất của văn hoá VN.<br/><br/>
+                <b>* Liên hệ trách nhiệm sinh viên:</b><br/>
+                - Tôn trọng sự bình đẳng, không kỳ thị văn hóa các dân tộc khác.<br/>
+                - Nhận thức đoàn kết dân tộc là vấn đề chiến lược lâu dài.<br/>
+                - Bảo tồn, gìn giữ các giá trị văn hóa truyền thống tốt đẹp.<br/>
+                - Tham gia các hoạt động tình nguyện vùng sâu vùng xa hỗ trợ đồng bào.`
+            },
+            {
+                id: 5, q: "Câu 5: Nêu vai trò của pháp luật trong công tác bảo vệ môi trường? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Vai trò của pháp luật:</b><br/>
+                - Quy định các quy tắc xử sự khi khai thác và sử dụng môi trường.<br/>
+                - Xây dựng hệ thống quy chuẩn, tiêu chuẩn môi trường.<br/>
+                - Quy định các chế tài hình sự, kinh tế, hành chính, dân sự răn đe vi phạm.<br/>
+                - Quy định chức năng, nhiệm vụ của các cơ quan bảo vệ môi trường.<br/>
+                - Giải quyết các tranh chấp liên quan.<br/><br/>
+                <b>* Trách nhiệm của sinh viên:</b><br/>
+                - Chấp hành pháp luật về bảo vệ môi trường, không xả rác bừa bãi.<br/>
+                - Thực hiện lối sống xanh (tiết kiệm điện nước, hạn chế đồ nhựa).<br/>
+                - Tích cực tham gia các phong trào tình nguyện vì môi trường.<br/>
+                - Tuyên truyền người thân và phê phán các hành vi gây ô nhiễm.`
+            },
+            {
+                id: 6, q: "Câu 6: Nêu nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự an toàn giao thông? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Nguyên nhân, điều kiện:</b><br/>
+                - Quản lý nhà nước về hoạt động giao thông còn nhiều yếu kém.<br/>
+                - Sự không tương thích giữa các yếu tố cơ bản cấu thành hệ thống giao thông.<br/>
+                - Tác động tiêu cực của thiên nhiên, môi trường đối với người tham gia giao thông.<br/>
+                - Ý thức người tham gia giao thông chưa cao.<br/><br/>
+                <b>* Trách nhiệm của sinh viên:</b><br/>
+                - Đi đúng làn, đúng tốc độ, tuân thủ đèn tín hiệu, luôn đội mũ bảo hiểm đạt chuẩn.<br/>
+                - Tuyệt đối KHÔNG lái xe khi đã uống rượu bia.<br/>
+                - Không sử dụng điện thoại, tai nghe khi đang lái xe.<br/>
+                - Tích cực tham gia tuyên truyền ATGT và ứng xử văn minh khi đi đường.`
+            },
+            {
+                id: 7, q: "Câu 7: Nêu nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm? Liên hệ trách nhiệm của sinh viên?",
+                ans: `<b>* Nguyên nhân, điều kiện:</b><br/>
+                - Tác động mặt trái của kinh tế thị trường và tàn dư chế độ cũ.<br/>
+                - Thâm nhập của tội phạm/tệ nạn từ bên ngoài.<br/>
+                - Sơ hở, lỏng lẻo trong công tác quản lý của Nhà nước, giáo dục đạo đức lối sống còn thiếu sót.<br/>
+                - Pháp luật chưa hoàn thiện, công tác đấu tranh chống tội phạm còn bộc lộ yếu kém.<br/><br/>
+                <b>* Trách nhiệm của sinh viên:</b><br/>
+                - Tôn trọng danh dự, nhân phẩm của mọi người, không xúc phạm, miệt thị, bắt nạt.<br/>
+                - Sử dụng mạng xã hội văn minh, không bôi nhọ người khác.<br/>
+                - Kiểm soát cảm xúc, giải quyết mâu thuẫn bằng đối thoại.<br/>
+                - Xây dựng môi trường học đường lành mạnh, tránh xa tệ nạn.`
+            },
+            {
+                id: 8, q: "Câu 8: Trình bày nội dung tin giả trên mạng xã hội, thư điện tử? Nêu biện pháp phòng chống?",
+                ans: `<b>* Nội dung tin giả:</b><br/>
+                Sử dụng CNTT tinh vi làm giả tiếng, hình, video:<br/>
+                - <i>Giả hình:</i> Cắt ghép hình ảnh người y như thật (thường nhắm vào người nổi tiếng).<br/>
+                - <i>Giả tiếng:</i> Dùng công cụ text-to-speech tạo các cuộc gọi tự động giọng giả.<br/>
+                - <i>Giả video:</i> Lồng hình ảnh người dẫn chương trình vào bản tin giả sống động như thật.<br/><br/>
+                <b>* Biện pháp phòng chống:</b><br/>
+                - Nâng cao nhận thức, tiếp nhận thông tin từ nguồn chính thống.<br/>
+                - Xác minh tính chính xác trước khi chia sẻ/bình luận.<br/>
+                - Cảnh giác với link lạ/email lạ, không cung cấp OTP hay mật khẩu.<br/>
+                - Bật xác thực 2 lớp bảo vệ tài khoản, báo cáo các nick giả mạo cho cơ quan chức năng.`
+            },
+            {
+                id: 9, q: "Câu 9: Trình bày một số hoạt động thường thấy ở Dark Web? Nêu biện pháp phòng chống?",
+                ans: `<b>* Hoạt động ở Dark Web:</b><br/>
+                - <i>Chợ đen:</i> Buôn bán tiền giả, thẻ tín dụng đánh cắp, súng, ma túy...<br/>
+                - <i>Khủng bố:</i> Các tổ chức (như IS) dùng để phát tán nội dung ẩn danh.<br/>
+                - <i>Khiêu dâm:</i> Khiêu dâm trẻ em, quay lén, bạo lực...<br/>
+                - <i>Lừa đảo/Hacker:</i> Mua bán mã độc, thuê đánh sập web, thanh toán trái phép.<br/><br/>
+                <b>* Biện pháp phòng chống:</b><br/>
+                - Không tò mò truy cập hay tìm kiếm các diễn đàn phạm pháp trên Dark Web.<br/>
+                - Không tải phần mềm lạ tránh nhiễm mã độc tống tiền.<br/>
+                - Sử dụng phần mềm diệt virus, thường xuyên cập nhật HĐH.<br/>
+                - Tăng cường hợp tác quốc tế và luật pháp để triệt phá tội phạm mạng.`
+            },
+            {
+                id: 10, q: "Câu 10: Nêu quan điểm, chính sách của Đảng và Nhà nước về ứng phó với các mối đe dọa an ninh phi truyền thống? Nêu giải pháp ứng phó?",
+                ans: `<b>* Quan điểm, chính sách:</b><br/>
+                - AN truyền thống và phi truyền thống độc lập nhưng đan xen, chuyển hóa lẫn nhau.<br/>
+                - Ứng phó với AN phi truyền thống là mục tiêu, nhiệm vụ trọng yếu của QP-AN bảo vệ Tổ quốc.<br/>
+                - Phát huy sức mạnh tổng hợp trong nước kết hợp quốc tế để chủ động ứng phó.<br/><br/>
+                <b>* Giải pháp ứng phó:</b><br/>
+                - Nâng cao nhận thức người dân về các nguy cơ (dịch bệnh, biến đổi khí hậu, an ninh mạng...).<br/>
+                - Ứng dụng khoa học công nghệ, xây dựng hệ thống dự báo sớm thiên tai, dịch bệnh.<br/>
+                - Tăng cường bảo vệ môi trường, sử dụng hợp lý tài nguyên.<br/>
+                - Đẩy mạnh hợp tác quốc tế, chia sẻ thông tin ứng phó khủng hoảng toàn cầu.<br/>
+                - Hoàn thiện hệ thống pháp luật, xử lý nghiêm hành vi gây mất an ninh (ví dụ: tội phạm mạng).`
+            }
+        ];
+
+        // ================= DỮ LIỆU HỌC PHẦN 3 =================
+        const hp3_mcq = [
+            { id: 1, q: "Trong tuần quân nhân làm việc mấy giờ?", opts: ["60h", "40h", "120h", "20h"], ans: 1 },
+            { id: 2, q: "Thời gian học tập, sinh hoạt buổi tối trong ngày không quá mấy giờ?", opts: ["Không quá 2h", "Không quá 3h", "Không quá 1h"], ans: 0 },
+            { id: 3, q: "Quân nhân sáng ngày nghỉ phải thức dậy trước mấy giờ?", opts: ["7h", "6h", "8h", "5h"], ans: 0 },
+            { id: 4, q: "Thời gian làm việc trong năm của quân nhân được chia thành mấy mùa?", opts: ["Mùa hè, mùa đông", "Mùa nóng, mùa lạnh", "Mùa mưa, mùa khô", "Mùa xuân, hạ, thu, đông"], ans: 1 },
+            { id: 5, q: "Trực ban nội vụ hạ Quốc kỳ vào lúc mấy giờ trong ngày?", opts: ["18h", "20h", "15h"], ans: 0 },
+            { id: 6, q: "Thời gian tập thể dục buổi sáng bao nhiêu phút?", opts: ["20p", "30p", "15p"], ans: 0 },
+            { id: 7, q: "Kiểm tra sáng được tiến hành vào những ngày nào trong tuần?", opts: ["Hằng ngày", "Hằng ngày trừ ngày nghỉ và ngày chào cờ", "Không có"], ans: 1 },
+            { id: 8, q: "Quân nhân thực hiện mấy chế độ trong ngày?", opts: ["11", "12", "3", "5"], ans: 0 },
+            { id: 9, q: "Quân nhân thực hiện mấy chế độ trong tuần?", opts: ["3", "2", "11", "5"], ans: 0 },
+            { id: 10, q: "Chế độ điểm danh, điểm quân số nhằm mục đích gì?", opts: ["Nhằm quản lý tốt quân số, bảo đảm sẵn sàng chiến đấu", "Nhằm quản lý tốt quân số, bảo đảm sẵn sàng hiệu lệnh", "Nhằm quản lý tốt quân số, bảo đảm đầy đủ"], ans: 0 },
+            { id: 11, q: "Trực ban nội vụ cần phải nắm những nội dung?", opts: ["Nắm được khu vực trú quân và giao nhiệm vụ cho các bộ phận.", "Nắm được chức trách và chuẩn bị cá nhân đầy đủ để bảo đảm thực hiện nhiệm vụ.", "Nắm được chức trách và giao nhiệm vụ cho các đơn vị thực hiện nhiệm vụ.", "Nắm được chức trách và chuẩn bị vũ khí, giao nhiệm vụ chiến đấu cho đơn vị."], ans: 1 },
+            { id: 12, q: "Chức trách của trực nhật đơn vị?", opts: ["Duy trì trật tự, vệ sinh nội vụ trong phòng ở và khu vực được phân công, báo cáo tình hình cho trực ban...", "Gác cổng doanh trại", "Bảo quản vũ khí khí tài", "Tổ chức điểm danh"], ans: 0 },
+            { id: 13, q: "Mục đích canh phòng để làm gì?", opts: ["Bảo đảm cho đơn vị xây dựng kế hoạch chiến đấu.", "Bảo vệ tính mạng, trang bị tài sản, duy trì trật tự, kỷ luật ra vào đơn vị.", "Bảo vệ an toàn khu vực dự kiến trú quân của đơn vị.", "Cả 3 phương án trên"], ans: 1 },
+            { id: 14, q: "Người gác có vị trí quan trọng như thế nào?", opts: ["Sẵn sàng chiến đấu bảo vệ mục tiêu được giao", "Chỉ kiểm tra giấy tờ", "Báo thức cho đơn vị", "Hướng dẫn khách tham quan"], ans: 0 },
+            { id: 15, q: "Đội canh phòng được trang bị các loại súng nào?", opts: ["Súng tiểu liên AK, súng trường, súng ngắn.", "Súng tiểu liên AK, súng RPĐ, súng ngắn", "Súng tiểu liên AK, súng RPK, súng ngắn", "Súng tiểu liên AK, súng RPG, súng ngắn"], ans: 0 },
+            { id: 16, q: "Nguyên tắc được sử dụng vũ khí trong nhiệm vụ canh phòng?", opts: ["Tính mạng của mình và tài sản bị xâm hại nghiêm trọng.", "Tính mạng của mình và người khác bị xâm hại nghiêm trọng.", "Tính mạng của mình và tài sản bị đe dọa.", "Tài liệu của mình và người khác bị chiếm đoạt"], ans: 1 },
+            { id: 17, q: "Báo động luyện tập nhằm mục đích?", opts: ["Báo động luyện tập nhằm nâng cao cảnh giác, tinh thần cho bộ đội.", "Nêu cao tinh thần tự giác, tự lực, tự cường.", "Nâng cao tinh thần sẵn sàng nhận nhiệm vụ.", "Nhằm rèn luyện bộ đội tinh thần sẵn sàng chiến đấu."], ans: 3 },
+            { id: 18, q: "Có mấy hình thức báo động?", opts: ["4", "3", "2", "5"], ans: 1 },
+            { id: 19, q: "Trách nhiệm của quân nhân trong phòng gian, giữ bí mật?", opts: ["Tuyệt đối không được làm lộ bí mật của cơ quan, đơn vị, Công an, Quân đội.", "Tuyệt đối không được làm lộ bí mật của cơ quan, đơn vị, quân đội, Nhà nước.", "Tuyệt đối không được làm lộ bí mật của mục tiêu bảo vệ.", "Tuyệt đối không được làm lộ bí mật của doanh trại."], ans: 1 },
+            { id: 20, q: "Cách sắp xếp bố trí trật tự nội vụ trong nhà ở?", opts: ["Tem tên, giá đặt mũ, giá giày, dép móc treo quần áo, giá đặt balo ở đầu giường...", "Sắp xếp tự do miễn sao gọn gàng", "Chỉ cần gấp chăn màn vuông vắn", "Bố trí theo sở thích cá nhân"], ans: 0 },
+            { id: 21, q: "Phiên hiệu các quân khu trong quân đội nhân dân Việt nam?", opts: ["1 đến 9 (trừ 6,8)", "1 đến 7", "1 đến 5", "1 đến 9"], ans: 0 },
+            { id: 22, q: "Binh chủng nào thuộc Lục quân của quân đội nhân dân Việt Nam?", opts: ["Pháo binh-Tên lửa, Tăng thiết giáp, Đặc công, Thông tin, Hóa học, Công binh", "Binh chủng Hải quân đánh bộ", "Binh chủng Tên lửa", "Binh chủng Nhảy dù"], ans: 0 },
+            { id: 23, q: "Nhiệm vụ của Binh chủng Pháo binh - Tên lửa là gì?", opts: ["Sử dụng pháo và tên lửa để bảo vệ căn cứ hải quân, các hải đảo.", "Chi viện cho bộ binh trong chiến đấu.", "Tham gia phòng thủ bảo vệ biên giới trên biển.", "Cả 3 phương án trên."], ans: 3 },
+            { id: 24, q: "Binh chủng Tăng - Thiết giáp được trang bị các loại xe chủ yếu?", opts: ["Được trang bị các loại ô tô, máy bay không người lái.", "Được trang bị các loại xe tăng, xe thiết giáp với hoả lực mạnh.", "Được trang bị các phương tiện có sức cơ động nhanh.", "Được trang bị các loại xe tăng, xe quân sự với hoả lực mạnh."], ans: 1 },
+            { id: 25, q: "Truyền thống của Binh chủng Tăng - Thiết giáp?", opts: ["Đã ra quân là chiến thắng", "Đã ra quân là đánh thắng", "Đã ra quân là bắn trúng", "Đã ra quân là thắng lợi"], ans: 1 },
+            { id: 26, q: "Ngày truyền thống của Binh chủng công binh?", opts: ["Ngày 25/3/1946.", "Ngày 25/6/1946.", "Ngày 25/5/1946.", "Ngày 25/4/1946."], ans: 0 },
+            { id: 27, q: "Truyền thống vẻ vang của binh chủng Thông tin?", opts: ["Bảo đảm - Bí mật - An toàn - Kịp thời", "Bí mật - Kịp thời - Chính xác - An toàn", "Kịp thời - Chính xác - Bí mật - An toàn", "Chính xác - Bí mật - An toàn - Tuyệt đối"], ans: 2 },
+            { id: 28, q: "Binh chủng hóa học có chức năng?", opts: ["Bảo đảm cho hóa học tác chiến, phòng chống vũ khí hủy diệt lớn.", "Bảo đảm hóa học cho tác chiến, phòng chống vũ khí hủy diệt lớn.", "Bảo đảm hóa học cho tác chiến, phòng chống đổ bộ đường biển.", "Bảo đảm tác chiến, phòng chống vũ khí công nghệ cao."], ans: 1 },
+            { id: 29, q: "Truyền thống của binh chủng Đặc công?", opts: ["Đặc biệt tinh nhuệ, dũng cảm hy sinh, mưu trí sáng tạo, đánh hiểm thắng lớn.", "Đặc biệt tinh nhuệ, anh dũng tuyệt vời, mưu trí sáng tạo, đánh hiểm thắng lớn.", "Đặc biệt tinh nhuệ, dũng cảm tuyệt vời, mưu trí sáng tạo, đánh hiểm thắng lớn.", "Đặc biệt tinh nhuệ, anh dũng kiên cường, mưu trí sáng tạo, đánh hiểm thắng lớn."], ans: 0 },
+            { id: 30, q: "Hải quân nhân dân Việt Nam có vị trí, chức năng?", opts: ["Bảo vệ vùng nội thủy và thềm lục địa Việt Nam.", "Bảo vệ vùng đặc quyền kinh tế Việt Nam.", "Bảo vệ vùng biển, đảo và thềm lục địa Việt Nam.", "Cả 3 phương án trên."], ans: 3 },
+            { id: 31, q: "Hải quân nhân dân Việt Nam có bao nhiêu chiến công tiêu biểu?", opts: ["8", "9", "10", "7"], ans: 1 },
+            { id: 32, q: "Phiên hiệu của các Vùng thuộc Hải quân nhân dân Việt nam?", opts: ["Vùng 1,2, 3,4, 5.", "Vùng 1,2, 3, 4, 6.", "Vùng 3, 4, 5, 6, 7.", "Vùng 2,3,4, 5, 6."], ans: 0 },
+            { id: 33, q: "Lực lượng nào thuộc Quân chủng Hải quân nhân dân Việt Nam?", opts: ["Tàu mặt nước, tàu ngầm, hải quân đánh bộ, đặc công hải quân...", "Tàu mặt nước, tàu ngầm, tên lửa pháo binh...", "Tàu mặt nước, tàu ngầm, tên lửa pháo bờ, không quân hải quân, hải quân đánh bộ, đặc công hải quân và lực lượng phòng thủ đảo.", "Tàu mặt nước, tàu ngầm, tên lửa, không quân, hải quân đánh bộ..."], ans: 2 },
+            { id: 34, q: "Nhiệm vụ của bộ đội biên phòng?", opts: ["Đấu tranh chống các thế lực thù địch, tội phạm, giữ gìn trật tự an toàn xã hội, thực hiện đối ngoại biên phòng...", "Bảo vệ các căn cứ hải quân", "Tác chiến trên không gian mạng", "Duy trì trật tự giao thông đường thủy"], ans: 0 },
+            { id: 35, q: "Cảnh sát biển Việt Nam có bao nhiêu nhiệm vụ?", opts: ["7", "6", "5", "4"], ans: 0 },
+            { id: 36, q: "Khái niệm Bản đồ quân sự?", opts: ["Là hình ảnh thu nhỏ, khái quát hóa một phần bề mặt Trái Đất lên mặt phẳng giấy.", "Các yếu tố về quốc phòng được lựa chọn theo các quy luật toán học nhất định.", "Trên bản đồ các yếu tố quân sự được thể hiện bằng hệ thống các ký hiệu.", "Cả 3 phương án trên."], ans: 3 },
+            { id: 37, q: "Ý nghĩa bản đồ quân sự trong đời sống xã hội?", opts: ["Giải quyết các vấn đề thực tiễn trong đời sống xã hội.", "Trong hoạt động chính trị và xã hội", "Giải quyết các vấn đề khoa học và thực tiễn.", "Giải quyết các vấn đề trong đời sống xã hội"], ans: 2 },
+            { id: 38, q: "Ý nghĩa của bản đồ địa hình trong lĩnh vực quân sự?", opts: ["Giúp cho người chỉ huy xác định khu kinh tế, văn hóa.", "Giúp cho người chỉ huy nắm chắc các yếu tố về địa hình.", "Giúp cho người chỉ huy nắm chắc vị trí, âm mưu, thủ đoạn của địch.", "Giúp cho người chỉ huy nắm chắc dân cư, căn cứ quân sự."], ans: 1 },
+            { id: 39, q: "Tỉ lệ bản đồ được biểu diễn dưới dạng nào?", opts: ["Tỉ lệ chữ, phần trăm, thước.", "Tỉ lệ chữ, số, thước.", "Tỉ lệ chữ, số, phần trăm.", "Tỉ lệ số hóa, chữ, số."], ans: 1 },
+            { id: 40, q: "Bản đồ địa hình quân sự được chiếu theo mấy phương pháp?", opts: ["2 (Gauss, UTM)", "3 (TMT, UTM, Gauss)", "4 (Gauss, UTN, UTM, TMT)", "5 (GTM, ĐTH, UTN, TMT, Gauss)"], ans: 0 },
+            { id: 41, q: "Bản đồ được chia thành mấy cấp?", opts: ["3", "2", "1", "4"], ans: 0 },
+            { id: 42, q: "Cấp chiến thuật sử dụng bản đồ có tỉ lệ?", opts: ["Có tỉ lệ từ 1:25.000 - 1:100.000", "Có tỉ lệ từ 1:150.000 - 1:250.000", "Có tỉ lệ từ 1:100.000 - 1:150.000", "Có tỉ lệ từ 1:350.000 - 1:500.000"], ans: 0 },
+            { id: 43, q: "Bản đồ cấp chiến dịch có tỉ lệ?", opts: ["Có tỉ lệ từ 1:100.000 - 1:250.000", "Có tỉ lệ từ 1:25.000 - 1:100.000", "Có tỉ lệ từ 1:100.000 - 1:150.000", "Có tỉ lệ từ 1:150.000 - 1:200.000"], ans: 0 },
+            { id: 44, q: "Bản đồ cấp chiến lược có tỉ lệ?", opts: ["Có tỉ lệ từ 1:10.000 - 1:100.000", "Có tỉ lệ từ 1:500.000 - 1:1000.000", "Có tỉ lệ từ 1:300.000 - 1:500.000", "Có tỉ lệ từ 1: 150.000 - 1: 250.000"], ans: 1 },
+            { id: 45, q: "Dáng đất trên bản đồ địa hình được thể hiện kí hiệu?", opts: ["Màu sắc, chữ số, chữ viết.", "Đường bình độ, khoảng cao đều.", "Số hóa, màu sắc.", "Đường bình độ, khoảng trung bình."], ans: 1 },
+            { id: 46, q: "Đường bình độ con được thể hiện?", opts: ["Đường cơ bản vẽ nét đậm màu nâu.", "Đường cơ bản vẽ nét đậm màu xanh.", "Đường cơ bản vẽ nét mảnh màu nâu.", "Đường cơ bản vẽ nét mảnh màu vàng."], ans: 2 },
+            { id: 47, q: "Đường bình độ cái được thể hiện?", opts: ["Nét đậm hơn và có ghi chú độ cao.", "Vẽ nét mảnh hơn và có ghi chú độ cao.", "Vẽ nét đậm hơn, không ghi chú độ cao.", "Về nét mảnh hơn, không ghi chú độ cao."], ans: 0 },
+            { id: 48, q: "Màu sắc cơ bản thể hiện trên bản đồ quân sự?", opts: ["Màu nâu, Màu xanh lá cây, Màu đen, Màu xanh lam.", "Màu hồng, Màu xanh lá cây, Màu đen, Màu xanh lam.", "Màu trắng, Màu xanh lá cây, Màu đen, Màu xanh lam.", "Màu vàng, Màu xanh lá cây, Màu đen, Màu xanh lam."], ans: 0 },
+            { id: 49, q: "Đo cự ly đoạn thẳng trên bản đồ quân sự có mấy cách?", opts: ["Thước milimet, băng giấy, compa.", "Băng giấy, compa, phương pháp giao hội.", "Thước milimét, compa, toạ độ.", "Băng giấy, compa, ước lượng cự li."], ans: 0 },
+            { id: 50, q: "Tọa độ ô 4, ô 9 sử dụng khi nào?", opts: ["Trong ô vuông tọa độ có nhiều mục đích tính chất giống nhau, dùng tọa độ sơ lược sẽ nhầm lẫn", "Khi đọc bản đồ vào ban đêm", "Khi mục tiêu nằm trên đường bình độ", "Khi tính toán cự ly xa"], ans: 0 },
+            { id: 51, q: "Vũ khí công nghệ cao được nghiên cứu dựa trên thành tựu?", opts: ["Cách mạng chống chủ nghĩa đế quốc...", "Cách mạng chống chủ nghĩa phát xít...", "Cách mạng quân sự và công nghệ...", "Cách mạng khoa học và công nghệ, có sự nhảy vọt về chất, tính năng kỹ-chiến thuật."], ans: 3 },
+            { id: 52, q: "Đặc điểm nổi bật của vũ khí công nghệ cao?", opts: ["Phân biệt đối phương trong chiến đấu", "Không có khả năng hoạt động trong mọi điều kiện thời tiết", "Hàm lượng tri thức, khả năng tự động hoá cao.", "Cả 3 phương án trên"], ans: 2 },
+            { id: 53, q: "Điểm yếu cơ bản của vũ khí công nghệ cao?", opts: ["Tác chiến bằng vũ khí công nghệ cao không thể kéo dài vì quá tốn kém.", "Tác chiến kết thúc nhanh, ít tốn kém.", "Hiệu quả mà không tốn kém.", "Nhận biết địa hình ở khu vực rừng núi còn hạn chế."], ans: 0 },
+            { id: 54, q: "Một trong những điểm mạnh chủ yếu của vũ khí công nghệ cao?", opts: ["Có khả năng thu hút mục tiêu, tự động tim diệt.", "Có khả năng phân biệt địa hình, mục tiêu...", "Có khả năng nhận biết địa hình, mục tiêu, tự động tìm diệt.", "Có khả năng phân tích địa hình..."], ans: 2 },
+            { id: 55, q: "Biện pháp thụ động phòng chống địch trinh sát là gì?", opts: ["Lợi dụng môi trường địa hình, không gây nhiễu, chế áp.", "Lợi dụng môi trường tự nhiên như địa hình, địa vật, rừng cây, bụi cỏ.", "Lợi dụng môi trường tự nhiên, phá hoại hệ thống quân sự của địch.", "Lợi dụng môi trường và địa hình để phá hệ thống thông tin"], ans: 1 },
+            { id: 56, q: "Nghi binh đánh lừa, phòng chống trinh sát của địch là gì?", opts: ["Là hành động tạo hiện tượng giả để đánh lừa đối phương.", "Là hành động tạo hiện tượng như thật để địch đánh đúng trận địa.", "Là hành động tạo hiện tượng như thật để địch đánh đúng mục tiêu.", "Là hành động như thật để địch đánh đúng mục tiêu."], ans: 0 },
+            { id: 57, q: "Thứ tự tập hợp đội hình tiểu đội 1 hàng ngang?", opts: ["Tập hợp, điểm số, chỉnh đốn hàng ngũ, giải tán.", "Tập hợp, điểm số, phổ biến nhiệm vụ, giải tán.", "Tập hợp, điểm số, chỉnh đốn hàng ngũ, nhận xét.", "Tập hợp, chỉnh đốn hàng ngũ, điểm số, giải tán."], ans: 0 },
+            { id: 58, q: "Thứ tự tập hợp đội hình tiểu đội 2 hàng ngang?", opts: ["Tập hợp, chỉnh đốn hàng ngũ, giải tán.", "Tập hợp, điểm số, chỉnh đốn hàng ngũ.", "Tập hợp, điểm số, giải tán.", "Tập hợp, điểm số, phổ biến nhiệm vụ."], ans: 0 },
+            { id: 59, q: "Khẩu lệnh của tiểu đội trưởng khi tập hợp đội hình một hàng ngang?", opts: ["“Tiểu đội X thành một hàng ngang - TẬP HỢP”.", "“Tiểu đội X một hàng ngang - TẬP HỢP”.", "“Tiểu đội một hàng ngang - TẬP HỢP”.", "“TẬP HỢP Tiểu đội - một hàng ngang”."], ans: 0 },
+            { id: 60, q: "Vị trí của các số khi tập hợp đội hình hai hàng ngang?", opts: ["Số lẻ 1, 3, 5, 7 đứng hàng trên, số chẵn 2, 4, 6, 8 đứng hàng dưới.", "Số chẵn 2, 4, 6, 8 đứng hàng trên, số lẻ 1, 3, 5, 7 đứng hàng dưới.", "Số 1, 2, 3, 4 đứng hàng trên, số 5, 6, 7, 8 đứng hàng dưới.", "Số 5, 6, 7, 8 đứng hàng trên, số 1, 2, 3, 4 đứng hàng dưới."], ans: 0 }
+        ];
+
+        const hp3_essay = [
+            {
+                id: 1, q: "Câu 1: Nêu các chế độ học tập, công tác trong ngày. Liên hệ bản thân?",
+                ans: `<b>* 11 chế độ trong ngày:</b><br/>1- Treo, hạ quốc kỳ <br/>2- Thức dậy <br/>3- Thể dục sáng <br/>4- Kiểm tra sáng <br/>5- Học tập <br/>6- Ăn uống <br/>7- Bảo quản vũ khí, khí tài, trang bị <br/>8- Thể thao, tăng gia sản xuất <br/>9- Đọc báo nghe tin <br/>10- Điểm danh, điểm quân số <br/>11- Ngủ nghỉ <br/><br/><b>* Liên hệ bản thân:</b><br/>- Xây dựng thời gian biểu hợp lý, thức dậy đúng giờ.<br/>- Thường xuyên tập thể dục nâng cao sức khỏe.<br/>- Học tập đầy đủ, tự học, hoàn thành nhiệm vụ được giao.<br/>- Giữ gìn vệ sinh cá nhân, lớp học.<br/>- Chấp hành nội quy, rèn luyện tác phong kỷ luật.`
+            },
+            {
+                id: 2, q: "Câu 2: Nêu các chế độ học tập, công tác trong tuần. Liên hệ bản thân?",
+                ans: `<b>* 3 chế độ trong tuần:</b><br/>1- Chào cờ duyệt đội ngũ <br/>2- Thông báo chính trị <br/>3- Tổng vệ sinh doanh trại <br/><br/><b>* Liên hệ bản thân:</b><br/>- Tham gia đầy đủ chào cờ đầu tuần, nghiêm túc lắng nghe.<br/>- Lên kế hoạch học tập hằng tuần hợp lý.<br/>- Tham gia các hoạt động tập thể, đoàn - hội.<br/>- Giữ gìn vệ sinh chung, trực nhật đầy đủ.<br/>- Tự đánh giá kết quả học tập vào cuối tuần để rút kinh nghiệm.`
+            },
+            {
+                id: 3, q: "Câu 3: Nêu yêu cầu trực ban nội vụ. Liên hệ bản thân?",
+                ans: `<b>* Yêu cầu trực ban nội vụ:</b><br/>- Nắm được chức trách và chuẩn bị cá nhân đầy đủ để thực hiện nhiệm vụ liên tục.<br/>- Trang phục chỉnh tề, đeo biển trực ban.<br/>- Hết nhiệm vụ phải bàn giao cho trực ban mới trước người chỉ huy.<br/><br/><b>* Liên hệ bản thân:</b><br/>- Nhận thức tầm quan trọng của trực ban trong việc duy trì nề nếp.<br/>- Rèn luyện tính tự giác, đúng giờ, có trách nhiệm.<br/>- Hoàn thành đầy đủ nhiệm vụ trực nhật, giữ vệ sinh, bảo quản tài sản chung.<br/>- Xây dựng tác phong nghiêm túc, gọn gàng.`
+            },
+            {
+                id: 4, q: "Câu 4: Nêu tên các Binh chủng trong Lục quân Việt Nam. Liên hệ bản thân?",
+                ans: `<b>* 6 Binh chủng Lục quân:</b><br/>1- Pháo binh - Tên lửa<br/>2- Tăng thiết giáp<br/>3- Đặc công<br/>4- Thông tin liên lạc<br/>5- Hóa học<br/>6- Công binh<br/><br/><b>* Liên hệ bản thân:</b><br/>- Tự hào về truyền thống chiến đấu anh dũng của QĐNDVN.<br/>- Học tập tốt, rèn luyện sức khỏe, nâng cao ý thức QPAN.<br/>- Nghiêm túc học GDQP-AN để hiểu rõ tổ chức quân đội.<br/>- Chấp hành pháp luật, nội quy nhà trường.`
+            },
+            {
+                id: 5, q: "Câu 5: Nêu ý nghĩa Bản đồ địa hình trong hoạt động quân sự. Liên hệ bản thân?",
+                ans: `<b>* Ý nghĩa Bản đồ địa hình:</b><br/>- Trong xã hội: giải quyết các vấn đề khoa học, thực tiễn (thiết kế, xây dựng...).<br/>- Trong quân sự: Giúp người chỉ huy nắm chắc yếu tố địa hình để chỉ đạo tác chiến.<br/>- Khắc phục hạn chế của việc quan sát thực địa (tầm nhìn, tình hình địch). Là phương tiện không thể thiếu trong chiến đấu.<br/><br/><b>* Liên hệ bản thân:</b><br/>- Nhận thức vai trò quan trọng của bản đồ.<br/>- Học tập nghiêm túc môn GDQP để biết cách đọc bản đồ, xác định phương hướng.<br/>- Rèn luyện tính cẩn thận, chính xác, kỹ năng quan sát thực tế.`
+            },
+            {
+                id: 6, q: "Câu 6: Nêu đặc điểm của vũ khí công nghệ cao hiện nay. Liên hệ bản thân?",
+                ans: `<b>* 4 đặc điểm nổi bật:</b><br/>1- Hàm lượng tri thức, kỹ năng tự động hóa cao.<br/>2- Tầm bắn, phóng xa.<br/>3- Độ chính xác cao.<br/>4- Uy lực sát thương lớn.<br/><br/><b>* Liên hệ bản thân:</b><br/>- Nhận thức sự thay đổi của chiến tranh hiện đại.<br/>- Nâng cao kiến thức khoa học - công nghệ, tin học.<br/>- Sử dụng internet đúng mục đích, an toàn không gian mạng.<br/>- Nghiêm túc học GDQP để hiểu rõ nhiệm vụ bảo vệ Tổ quốc trong tình hình mới.`
+            },
+            {
+                id: 7, q: "Câu 7: Nêu điểm yếu của vũ khí công nghệ cao hiện nay. Liên hệ bản thân?",
+                ans: `<b>* 5 điểm yếu:</b><br/>1- Thời gian lập trình phức tạp, mục tiêu thay đổi dễ mất thời cơ.<br/>2- Dựa hoàn toàn vào phương tiện kỹ thuật, dễ bị đánh lừa.<br/>3- Một số tên lửa bay thấp, chậm... dễ bị bắn hạ bằng vũ khí thông thường.<br/>4- Quá tốn kém, không thể kéo dài; dễ bị tập kích vào vị trí triển khai.<br/>5- Dễ bị tác động bởi địa hình, thời tiết.<br/><br/><b>* Liên hệ bản thân:</b><br/>- Hiểu rằng công nghệ cao vẫn có hạn chế, không thay thế hoàn toàn con người.<br/>- Có ý thức bảo vệ thông tin cá nhân, an ninh mạng.<br/>- Rèn luyện tư duy sáng tạo, khả năng thích ứng với khoa học hiện đại.`
+            },
+            {
+                id: 8, q: "Câu 8: Nêu trách nhiệm của người dự thi Ba môn quân sự phối hợp. Liên hệ bản thân?",
+                ans: `<b>* Trách nhiệm người dự thi:</b><br/>- Hiểu rõ điều lệ, tự giác thực hiện đúng.<br/>- Có mặt đúng thời gian, đủ trang bị/trang phục.<br/>- Thực hiện đúng hướng dẫn của trọng tài.<br/>- Tuân thủ nghiêm quy tắc quản lý, sử dụng súng đạn.<br/><br/><b>* Liên hệ bản thân:</b><br/>- Chấp hành nghiêm nội quy, quy định khi học GDQP.<br/>- Tập luyện đúng giờ, nghiêm túc, trách nhiệm.<br/>- Tích cực rèn luyện thể lực, thể thao.<br/>- Giữ gìn trang phục, dụng cụ, đảm bảo an toàn tập luyện.<br/>- Đoàn kết, hỗ trợ bạn bè.`
+            }
+        ];
+
+        // ================= APP COMPONENTS =================
+        const IconCheck = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 text-green-500 shrink-0 ${className || ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>;
+        const IconX = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 text-red-500 shrink-0 ${className || ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>;
+        const IconBack = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>;
+        const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>;
+        const IconShield = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>;
+
+        const App = () => {
+            const [view, setView] = useState('home'); // home, menu, quiz, essay, result
+            const [currentSubject, setCurrentSubject] = useState(null); // 'hp1', 'hp2', 'hp3'
+            
+            // Trạng thái Quiz
+            const [qIndex, setQIndex] = useState(0);
+            const [selectedIdx, setSelectedIdx] = useState(null);
+            const [score, setScore] = useState(0);
+            
+            // Tính năng mới: Lưu lại đáp án để xem câu sai
+            const [userAnswers, setUserAnswers] = useState([]);
+
+            // Xác định dữ liệu
+            let mcqData, essayData, subjectName, subjectColor;
+            
+            if (currentSubject === 'hp1') {
+                mcqData = hp1_mcq;
+                essayData = hp1_essay;
+                subjectName = 'HỌC PHẦN 1';
+                subjectColor = 'red';
+            } else if (currentSubject === 'hp2') {
+                mcqData = hp2_mcq;
+                essayData = hp2_essay;
+                subjectName = 'HỌC PHẦN 2';
+                subjectColor = 'blue';
+            } else {
+                mcqData = hp3_mcq;
+                essayData = hp3_essay;
+                subjectName = 'HỌC PHẦN 3';
+                subjectColor = 'green';
+            }
+
+            // CSS Helpers
+            const getColors = (colorStr) => {
+                const maps = {
+                    'red': { bg: 'bg-red-700', btn: 'bg-red-600', text: 'text-red-600', border: 'border-red-500', bar: 'bg-red-500', light: 'bg-red-50' },
+                    'blue': { bg: 'bg-blue-700', btn: 'bg-blue-600', text: 'text-blue-600', border: 'border-blue-500', bar: 'bg-blue-500', light: 'bg-blue-50' },
+                    'green': { bg: 'bg-green-700', btn: 'bg-green-600', text: 'text-green-600', border: 'border-green-500', bar: 'bg-green-500', light: 'bg-green-50' }
+                };
+                return maps[colorStr];
+            };
+
+            const colors = getColors(subjectColor);
+
+            // Xử lý Quiz
+            const handleSelectAns = (idx) => {
+                if (selectedIdx !== null) return;
+                setSelectedIdx(idx);
+                
+                if (idx === mcqData[qIndex].ans) {
+                    setScore(prev => prev + 1);
+                }
+                
+                // Lưu đáp án của câu hiện tại
+                setUserAnswers(prev => {
+                    const newAns = [...prev];
+                    newAns[qIndex] = idx;
+                    return newAns;
+                });
+            };
+
+            const nextQuestion = () => {
+                if (qIndex < mcqData.length - 1) {
+                    setQIndex(qIndex + 1);
+                    setSelectedIdx(null);
+                } else {
+                    setView('result');
+                }
+            };
+
+            const restartQuiz = () => {
+                setQIndex(0);
+                setSelectedIdx(null);
+                setScore(0);
+                setUserAnswers([]); // Xóa lịch sử khi làm lại
+                setView('quiz');
+            };
+
+            const selectSubject = (subject) => {
+                setCurrentSubject(subject);
+                setView('menu');
+            };
+
+            // MÀN HÌNH CHỌN MÔN (HOME)
+            if (view === 'home') {
+                return (
+                    <div className="flex flex-col h-full bg-gray-900 text-white overflow-y-auto hide-scrollbar">
+                        <div className="flex flex-col items-center justify-center p-6 py-10 shrink-0">
+                            <div className="bg-white/20 p-4 rounded-full mb-4 shadow-lg backdrop-blur-sm">
+                                <IconShield />
+                            </div>
+                            <h1 className="text-3xl font-bold mb-2 text-center uppercase tracking-wide">Quân Sự Toàn Tập</h1>
+                            <p className="text-gray-400 text-center text-sm">Chọn học phần bạn muốn ôn tập hôm nay</p>
+                        </div>
+                        
+                        <div className="w-full max-w-sm mx-auto space-y-5 px-6 pb-12 flex-1">
+                            <button onClick={() => selectSubject('hp1')} className="w-full bg-red-600 border-2 border-red-500 text-white font-bold py-5 rounded-2xl shadow-xl active:scale-95 transition flex flex-col items-center justify-center">
+                                <span className="text-xl">HỌC PHẦN 1</span>
+                                <span className="text-red-200 text-sm font-normal mt-1">154 Trắc nghiệm - 10 Tự luận</span>
+                            </button>
+                            <button onClick={() => selectSubject('hp2')} className="w-full bg-blue-600 border-2 border-blue-500 text-white font-bold py-5 rounded-2xl shadow-xl active:scale-95 transition flex flex-col items-center justify-center">
+                                <span className="text-xl">HỌC PHẦN 2</span>
+                                <span className="text-blue-200 text-sm font-normal mt-1">100 Trắc nghiệm - 10 Tự luận</span>
+                            </button>
+                            <button onClick={() => selectSubject('hp3')} className="w-full bg-green-600 border-2 border-green-500 text-white font-bold py-5 rounded-2xl shadow-xl active:scale-95 transition flex flex-col items-center justify-center">
+                                <span className="text-xl">HỌC PHẦN 3</span>
+                                <span className="text-green-200 text-sm font-normal mt-1">60 Trắc nghiệm - 8 Tự luận</span>
+                            </button>
+                            <div className="pt-6 text-xs text-gray-500 text-center px-4 leading-relaxed">
+                                Dữ liệu được trích xuất tự động từ ngân hàng đề cương.
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH MENU CỦA TỪNG HỌC PHẦN
+            if (view === 'menu') {
+                return (
+                    <div className={`flex flex-col items-center justify-center h-full p-6 ${colors.bg} text-white relative`}>
+                        <button onClick={() => setView('home')} className="absolute top-6 left-4 p-2 bg-black/20 rounded-full active:bg-black/40 transition">
+                            <IconBack />
+                        </button>
+                        <div className="bg-white/10 p-4 rounded-full mb-4 shadow-inner">
+                            <IconBook />
+                        </div>
+                        <h1 className="text-3xl font-bold mb-2 text-center">{subjectName}</h1>
+                        <p className="text-white/80 mb-10 text-center font-medium">Bắt đầu ôn luyện để đạt điểm cao nhé!</p>
+                        
+                        <div className="w-full max-w-sm space-y-4">
+                            <button onClick={restartQuiz} className={`w-full bg-white ${colors.text} font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition flex items-center justify-center space-x-2`}>
+                                <span>Luyện Trắc Nghiệm ({mcqData.length} câu)</span>
+                            </button>
+                            <button onClick={() => setView('essay')} className={`w-full ${colors.btn} border border-white/30 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition flex items-center justify-center space-x-2`}>
+                                <span>Học Tự Luận ({essayData.length} câu)</span>
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH KẾT QUẢ VÀ TỔNG HỢP CÂU SAI
+            if (view === 'result') {
+                const percent = Math.round((score / mcqData.length) * 100);
+                
+                // Lọc ra danh sách những câu làm sai
+                const wrongList = mcqData.map((q, i) => ({ q, userAns: userAnswers[i] }))
+                                         .filter(item => item.userAns !== undefined && item.userAns !== item.q.ans);
+
+                return (
+                    <div className="flex flex-col h-full bg-gray-50 overflow-hidden">
+                        {/* Phần điểm số (Giữ cố định ở trên) */}
+                        <div className="p-6 text-center shrink-0">
+                            <h2 className="text-3xl font-bold text-gray-800 mb-4">Hoàn Thành!</h2>
+                            <div className={`text-6xl font-black mb-2 ${colors.text}`}>
+                                {score}/{mcqData.length}
+                            </div>
+                            <p className="text-gray-500 mb-6 text-lg font-medium">Bạn đạt {percent}% đúng</p>
+                            
+                            <div className="flex space-x-4 w-full max-w-sm mx-auto">
+                                <button onClick={() => setView('menu')} className="flex-1 bg-gray-200 text-gray-700 font-bold py-3 rounded-xl active:scale-95 transition">Trở Về</button>
+                                <button onClick={restartQuiz} className={`flex-1 ${colors.btn} text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition`}>Làm Lại</button>
+                            </div>
+                        </div>
+
+                        {/* Phần danh sách ôn lại câu sai (Cuộn) */}
+                        {wrongList.length > 0 ? (
+                            <div className="flex-1 overflow-y-auto px-4 pb-10 hide-scrollbar mt-2 border-t border-gray-200 pt-6">
+                                <h3 className="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-orange-500" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                    </svg>
+                                    Ôn lại {wrongList.length} câu sai
+                                </h3>
+                                <div className="space-y-4">
+                                    {wrongList.map((item, idx) => (
+                                        <div key={idx} className="bg-white p-4 rounded-2xl shadow-sm border border-red-100">
+                                            <p className="font-bold text-gray-800 mb-3 leading-relaxed">
+                                                {item.q.q.startsWith("Câu") ? item.q.q : `Câu hỏi: ${item.q.q}`}
+                                            </p>
+                                            <div className="space-y-2 text-[14px]">
+                                                {/* Hiển thị đáp án mình đã chọn sai */}
+                                                <div className="flex items-start gap-2 text-red-600 bg-red-50 p-3 rounded-xl border border-red-100/50">
+                                                    <IconX className="mt-0.5 h-5 w-5" />
+                                                    <div>
+                                                        <span className="font-semibold text-[11px] uppercase mb-0.5 block opacity-80">Bạn đã chọn:</span>
+                                                        {item.q.opts[item.userAns]}
+                                                    </div>
+                                                </div>
+                                                {/* Hiển thị đáp án đúng để học thuộc */}
+                                                <div className="flex items-start gap-2 text-green-700 bg-green-50 p-3 rounded-xl border border-green-100/50">
+                                                    <IconCheck className="mt-0.5 h-5 w-5" />
+                                                    <div>
+                                                        <span className="font-semibold text-[11px] uppercase mb-0.5 block opacity-80">Đáp án đúng:</span>
+                                                        {item.q.opts[item.q.ans]}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex-1 flex flex-col items-center justify-center mt-4 border-t border-gray-200 pt-10 px-4">
+                                <div className="bg-green-100 p-4 rounded-full mb-4">
+                                    <IconCheck className="h-10 w-10 text-green-600" />
+                                </div>
+                                <h3 className="font-bold text-xl text-gray-800 mb-2">Tuyệt vời!</h3>
+                                <p className="text-gray-500 text-center">Bạn đã trả lời đúng tất cả các câu hỏi.</p>
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH TỰ LUẬN (Flashcard)
+            if (view === 'essay') {
+                return (
+                    <div className="h-full flex flex-col bg-gray-50">
+                        <div className={`${colors.bg} text-white p-4 flex items-center shadow-md shrink-0`}>
+                            <button onClick={() => setView('menu')} className="p-2 -ml-2 hover:bg-white/20 rounded-full"><IconBack /></button>
+                            <h2 className="font-bold text-lg ml-2 flex-1">{subjectName} - Tự Luận</h2>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-4 space-y-4 hide-scrollbar pb-10">
+                            {essayData.map((item, idx) => (
+                                <EssayCard key={item.id} data={item} index={idx + 1} colors={colors} />
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH TRẮC NGHIỆM (Mặc định khi view === 'quiz')
+            const q = mcqData[qIndex];
+            const isAnswered = selectedIdx !== null;
+
+            return (
+                <div className="h-full flex flex-col bg-gray-50">
+                    {/* Header */}
+                    <div className="bg-white p-4 shadow-sm flex items-center justify-between shrink-0">
+                        <button onClick={() => setView('menu')} className="text-gray-500 p-2 -ml-2 active:bg-gray-100 rounded-full">
+                            <IconBack />
+                        </button>
+                        <div className="font-bold text-gray-600 text-[15px]">{subjectName}: {qIndex + 1}/{mcqData.length}</div>
+                        <div className={`${colors.text} font-bold text-[15px]`}>Điểm: {score}</div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="h-1.5 w-full bg-gray-200 shrink-0">
+                        <div className={`h-1.5 ${colors.bar} transition-all duration-300`} style={{ width: `${((qIndex) / mcqData.length) * 100}%` }}></div>
+                    </div>
+
+                    {/* Question Content */}
+                    <div className="flex-1 overflow-y-auto p-4 hide-scrollbar flex flex-col">
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+                            <h3 className="text-[17px] font-bold text-gray-800 leading-relaxed">
+                                {q.q.startsWith("Câu") ? q.q : `Câu ${qIndex + 1}: ${q.q}`}
+                            </h3>
+                        </div>
+
+                        <div className="space-y-3 flex-1">
+                            {q.opts.map((opt, idx) => {
+                                let btnClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 font-medium text-[15px] ";
+                                let icon = null;
+
+                                if (!isAnswered) {
+                                    btnClass += "border-gray-200 bg-white active:bg-gray-50 text-gray-700";
+                                } else {
+                                    if (idx === q.ans) {
+                                        // Đáp án đúng luôn hiện xanh lá
+                                        btnClass += "border-green-500 bg-green-50 text-green-800";
+                                        icon = <IconCheck />;
+                                    } else if (idx === selectedIdx) {
+                                        // Đáp án sai mà mình đã chọn thì hiện đỏ
+                                        btnClass += "border-red-500 bg-red-50 text-red-800";
+                                        icon = <IconX />;
+                                    } else {
+                                        // Các đáp án sai khác bị mờ đi
+                                        btnClass += "border-gray-200 bg-white text-gray-400 opacity-50";
+                                    }
+                                }
+
+                                return (
+                                    <button 
+                                        key={idx} 
+                                        onClick={() => handleSelectAns(idx)}
+                                        className={btnClass + " flex justify-between items-center shadow-sm"}
+                                    >
+                                        <span className="pr-3 leading-snug">{String.fromCharCode(65 + idx)}. {opt}</span>
+                                        {icon}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Nút Next */}
+                        <div className="h-24 shrink-0 flex items-center justify-center mt-2">
+                            {isAnswered && (
+                                <button 
+                                    onClick={nextQuestion}
+                                    className={`w-full ${colors.btn} text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform`}
+                                >
+                                    {qIndex < mcqData.length - 1 ? 'CÂU TIẾP THEO' : 'XEM KẾT QUẢ'}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Component Flashcard
+        const EssayCard = ({ data, index, colors }) => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full p-4 text-left font-bold text-gray-800 flex justify-between items-center active:bg-gray-50"
+                    >
+                        <span className="pr-4 leading-relaxed">{data.q}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 shrink-0 ${colors.text} transform transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    
+                    {isOpen && (
+                        <div className={`p-4 pt-0 border-t border-gray-100 ${colors.light} bg-opacity-40 text-gray-700 leading-relaxed text-[15px]`}>
+                            <div dangerouslySetInnerHTML={{ __html: data.ans }} />
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
